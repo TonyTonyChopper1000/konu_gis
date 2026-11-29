@@ -93,3 +93,12 @@ export function formatCentre([lon, lat]) {
     copied: `${lat.toFixed(6)}, ${lon.toFixed(6)}`,
   };
 }
+
+const oneOrTwo = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
+
+/** Indian short form for big counts: 38.2 L (lakh), 1.4 Cr (crore). */
+export function formatShort(n) {
+  if (n >= 1e7) return `${oneOrTwo.format(n / 1e7)} Cr`;
+  if (n >= 1e5) return `${oneOrTwo.format(n / 1e5)} L`;
+  return whole.format(n);
+}

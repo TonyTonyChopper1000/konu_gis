@@ -1,7 +1,8 @@
 // Basemap: OpenStreetMap streets (vector tiles from OpenFreeMap) and satellite
 // imagery, the tilted 3D view, and the paint for the parcel layers on each.
 
-const STREETS_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
+// Positron: a quiet, low-contrast basemap, so the parcel outlines carry the colour.
+const STREETS_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 export const LABEL_FONT = ['Noto Sans Regular'];
 
@@ -56,8 +57,28 @@ export async function buildBasemap() {
   // Everything that paints the streets map, with the visibility it starts with.
   // Place and road names (symbol layers) stay on over satellite imagery.
   const streetLayers = style.layers
-    .filter((layer) => !['symbol', 'background'].includes(layer.type) && layer.id !== 'satellite')
+    .filter((layer) => !['symbol', 'background'].includes(layer.type) && !['satellite', 'building-3d'].includes(layer.id))
     .map((layer) => ({ id: layer.id, visibility: layer.layout?.visibility ?? 'visible' }));
+
+  // Buildings with height, shown only in the tilted 3D view over the streets map.
+  const vector = Object.keys(style.sources).find((id) => style.sources[id].type === 'vector');
+  if (vector) {
+    const firstLabel = style.layers.findIndex((layer) => layer.type === 'symbol');
+    style.layers.splice(firstLabel < 0 ? style.layers.length : firstLabel, 0, {
+      id: 'building-3d',
+      type: 'fill-extrusion',
+      source: vector,
+      'source-layer': 'building',
+      minzoom: 14,
+      layout: { visibility: 'none' },
+      paint: {
+        'fill-extrusion-color': '#dfe3e8',
+        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
+        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+        'fill-extrusion-opacity': 0.85,
+      },
+    });
+  }
 
   return {
     style,
@@ -66,8 +87,11 @@ export async function buildBasemap() {
   };
 }
 
-export function showBasemap(map, basemap, name) {
+export function showBasemap(map, basemap, name, is3d = false) {
   const satellite = name === 'satellite';
+  if (map.getLayer('building-3d')) {
+    map.setLayoutProperty('building-3d', 'visibility', is3d && !satellite ? 'visible' : 'none');
+  }
   map.setLayoutProperty('satellite', 'visibility', satellite ? 'visible' : 'none');
   for (const layer of basemap.streetLayers) {
     map.setLayoutProperty(layer.id, 'visibility', satellite ? 'none' : layer.visibility);
@@ -81,7 +105,7 @@ export function show3d(map, on) {
 
 // Parcel colours. Outlines need to read on a pale street map and on dark imagery.
 export const PARCEL_COLORS = {
-  streets: { line: '#56635d', focus: '#0f766e', casing: 'rgba(255,255,255,0)', label: '#27302c', halo: '#ffffff' },
-  satellite: { line: '#ffffff', focus: '#ffd23f', casing: 'rgba(0,0,0,0.55)', label: '#ffffff', halo: 'rgba(0,0,0,0.8)' },
+  streets: { line: '#8a94a3', focus: '#0e7c6b', casing: 'rgba(255,255,255,0)', label: '#344054', halo: '#ffffff' },
+  satellite: { line: 'rgba(255,255,255,0.85)', focus: '#ffd23f', casing: 'rgba(0,0,0,0.55)', label: '#ffffff', halo: 'rgba(0,0,0,0.8)' },
 };
-export const PICKED_COLOR = '#ff5a1f';
+export const PICKED_COLOR = '#f2561d';

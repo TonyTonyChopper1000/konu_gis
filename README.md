@@ -15,6 +15,10 @@ Vite + React, with MapLibre GL for the map.
 
 ## Run it
 
+> **Data is not in git.** `public/data/` (about 500 MB, 10,853 files) is listed in
+> `.gitignore`. Copy it in from `telangana-parcel-map.zip` before running:
+> unzip the archive and place its `public/data/` folder at `public/data/` here.
+
 Needs Node.js 20.19+ or 22.12+.
 
 ```
@@ -108,12 +112,9 @@ DESIGN.md                the design decisions
 
 ## Testing status
 
-Built on a machine where Node.js could not run, so:
-
-- **Tested:** the app's behaviour, by running these source files in a browser with the
-  libraries loaded from a CDN at the versions in `package.json`.
-- **Not tested:** `npm install`, `npm run dev` and `npm run build`. The Vite setup is the
-  standard React one, but run it once and check before relying on it.
+- `npm install`, `npm run dev` and `npm run build` run cleanly on Node.js 22.
+- The app was run in headless Chromium against the real data (desktop 1440×900 and a
+  390×844 phone): village search, the four filters, parcel picking, satellite and 3D.
 
 ## Design skills
 

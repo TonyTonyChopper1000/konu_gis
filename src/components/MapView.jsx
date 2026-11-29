@@ -14,7 +14,7 @@ const MIN_PARCEL_ZOOM = 12.5;       // below this, only the chosen village or ma
 const MAX_VILLAGES_IN_VIEW = 48;    // more than this in view means "zoom in closer"
 const NOTHING = ['==', ['id'], -1];
 const POPUP_GAP = 14;
-const CARD = { width: 304, height: 360 };    // the details card, roughly, for placing it
+const CARD = { width: 320, height: 400 };    // the details card, roughly, for placing it
 
 const widthAt = (base) => ['interpolate', ['linear'], ['zoom'], 12, 0.35 * base, 15, base, 18, 1.8 * base];
 
@@ -22,7 +22,7 @@ const widthAt = (base) => ['interpolate', ['linear'], ['zoom'], 12, 0.35 * base,
 // the filter panel on a wide screen; on a phone, the folded panel at the top and
 // the details sheet at the bottom when it is open.
 function cameraPadding(sheetOpen = false) {
-  if (window.innerWidth > 760) return { top: 56, bottom: 56, left: 400, right: 72 };
+  if (window.innerWidth > 760) return { top: 72, bottom: 56, left: 420, right: 72 };
   return sheetOpen
     ? { top: 96, bottom: 380, left: 28, right: 28 }
     : { top: 120, bottom: 72, left: 28, right: 28 };
@@ -252,7 +252,7 @@ export default function MapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
-    showBasemap(map, basemapRef.current, basemap);
+    showBasemap(map, basemapRef.current, basemap, is3d);
     const colors = PARCEL_COLORS[basemap];
     const ids = pinned.map((village) => village.id);
     const chosen = ids.length ? ['in', ['get', 'v'], ['literal', ids]] : false;
@@ -264,7 +264,7 @@ export default function MapView({
     map.setPaintProperty('parcel-casing', 'line-color', colors.casing);
     map.setPaintProperty('parcel-label', 'text-color', colors.label);
     map.setPaintProperty('parcel-label', 'text-halo-color', colors.halo);
-  }, [ready, basemap, pinned]);
+  }, [ready, basemap, pinned, is3d]);
 
   useEffect(() => {
     const map = mapRef.current;

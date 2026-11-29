@@ -1,31 +1,46 @@
 import { useMemo } from 'react';
-import { ChevronUp, RotateCcw, Search } from 'lucide-react';
+import { ChevronRight, ChevronUp, Layers, MapPin, RotateCcw, Search } from 'lucide-react';
 import Combobox from './Combobox.jsx';
-import { formatCount } from '../lib/geo.js';
+import { formatCount, formatShort } from '../lib/geo.js';
 import { PARCEL_COLORS, PICKED_COLOR } from '../lib/basemap.js';
 
 const plural = (count, one, many) => `${formatCount(count)} ${count === 1 ? one : many}`;
 
-// One plain sentence about the current choice.
-function describe({ district, mandal, village, villageData }) {
+// Figures for the current choice, shown as small stat tiles.
+function figures({ index, district, mandal, village, villageData }) {
   if (village) {
-    const numbers = villageData ? `, ${plural(villageData.surveyList.length, 'survey number', 'survey numbers')}` : '';
-    return `${village.label} has ${plural(village.count, 'parcel', 'parcels')}${numbers}.`;
+    return [
+      { label: 'Parcels', value: formatCount(village.count) },
+      { label: 'Survey nos.', value: villageData ? formatCount(villageData.surveyList.length) : '…' },
+    ];
   }
   if (mandal) {
-    return `${mandal.label} mandal has ${plural(mandal.villages.length, 'village', 'villages')} and ${plural(mandal.count, 'parcel', 'parcels')}.`;
+    return [
+      { label: 'Villages', value: formatCount(mandal.villages.length) },
+      { label: 'Parcels', value: formatCount(mandal.count) },
+    ];
   }
   if (district) {
     const villages = district.mandals.reduce((sum, m) => sum + m.villages.length, 0);
-    return `${district.label} has ${plural(district.mandals.length, 'mandal', 'mandals')}, ${plural(villages, 'village', 'villages')} and ${plural(district.count, 'parcel', 'parcels')}. Choose a mandal to draw them.`;
+    return [
+      { label: 'Mandals', value: formatCount(district.mandals.length) },
+      { label: 'Villages', value: formatCount(villages) },
+      { label: 'Parcels', value: formatShort(district.count) },
+    ];
   }
-  return 'Search for a village or pick a district. Zoomed in, the map draws every parcel in view.';
+  if (!index) return [];
+  const mandals = index.districts.reduce((sum, d) => sum + d.mandals.length, 0);
+  return [
+    { label: 'Parcels', value: formatShort(index.parcels) },
+    { label: 'Villages', value: formatCount(index.villages.length) },
+    { label: 'Mandals', value: formatCount(mandals) },
+  ];
 }
 
 function Legend({ basemap, hasChoice }) {
   const colors = PARCEL_COLORS[basemap];
   const items = [
-    hasChoice && { label: 'Chosen place', color: colors.focus },
+    hasChoice && { label: 'Selected area', color: colors.focus },
     { label: hasChoice ? 'Other parcels' : 'Parcels', color: colors.line },
     { label: 'Picked parcel', color: PICKED_COLOR },
   ].filter(Boolean);
@@ -72,20 +87,21 @@ export default function FilterPanel({
     [villageData],
   );
 
+  const trail = [district, mandal, village].filter(Boolean).map((place) => place.label);
+  const stats = figures({ index, district, mandal, village, villageData });
+  const scope = village ? 'Village' : mandal ? 'Mandal' : district ? 'District' : 'State';
+
   return (
     <section className="panel" aria-label="Find a survey parcel" data-collapsed={collapsed || undefined}>
       <header className="panel-head">
         <svg className="panel-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" />
-          <path d="M7 10.5 17.5 7 25 12.5 22.5 24 10 25.5Z" />
+          <rect width="32" height="32" rx="9" />
+          <path className="mark-back" d="M6 12.5 13 9l7 3.2-6.6 3.6Z" />
+          <path className="mark-front" d="M11.5 17.2 19.8 13l6.2 3.4-2 8.1-9.8 1.5Z" />
         </svg>
         <div className="panel-title">
-          <h1>Telangana survey parcels</h1>
-          <p className="panel-sub">
-            {index
-              ? `${formatCount(index.parcels)} parcels in ${formatCount(index.villages.length)} villages`
-              : 'Loading the village list…'}
-          </p>
+          <p className="eyebrow">Telangana · Land records</p>
+          <h1>Survey Parcel Explorer</h1>
         </div>
         <button
           type="button"
@@ -104,7 +120,7 @@ export default function FilterPanel({
           label="Search villages"
           hideLabel
           icon={Search}
-          placeholder={index ? `Search ${formatCount(index.villages.length)} villages by name` : 'Loading the village list…'}
+          placeholder={index ? `Search ${formatCount(index.villages.length)} villages…` : 'Loading the village list…'}
           options={searchOptions}
           value={village?.id ?? null}
           disabled={!index}
@@ -112,9 +128,15 @@ export default function FilterPanel({
           onChange={(id) => onSearch(id === null ? null : index.villages[id])}
         />
 
+        <div className="section-label">
+          <Layers size={14} strokeWidth={2} aria-hidden="true" />
+          Browse by area
+        </div>
+
         <div className="panel-fields">
           <Combobox
             label="District"
+            step={1}
             placeholder="All districts"
             options={districtOptions}
             value={district?.name ?? null}
@@ -123,6 +145,7 @@ export default function FilterPanel({
           />
           <Combobox
             label="Mandal"
+            step={2}
             placeholder="All mandals"
             options={mandalOptions}
             value={mandal?.name ?? null}
@@ -131,6 +154,7 @@ export default function FilterPanel({
           />
           <Combobox
             label="Village"
+            step={3}
             placeholder={mandal ? 'All villages' : 'Choose a mandal first'}
             options={villageOptions}
             value={village?.id ?? null}
@@ -139,6 +163,7 @@ export default function FilterPanel({
           />
           <Combobox
             label="Survey number"
+            step={4}
             placeholder={!village ? 'Choose a village first' : villageData ? 'All survey numbers' : 'Loading survey numbers…'}
             options={surveyOptions}
             value={survey}
@@ -148,18 +173,46 @@ export default function FilterPanel({
           />
         </div>
 
-        <div className="panel-summary">
-          <p>{describe({ district, mandal, village, villageData })}</p>
-          <p className="panel-count" aria-live="polite">
-            {drawn > 0 ? `${plural(drawn, 'parcel', 'parcels')} on the map now` : 'No parcels on the map yet'}
+        <div className="summary" aria-live="polite">
+          <div className="summary-head">
+            <MapPin size={15} strokeWidth={2} aria-hidden="true" />
+            {trail.length ? (
+              <ol className="trail" aria-label="Selected place">
+                {trail.map((label, position) => (
+                  <li key={label + position}>
+                    {position > 0 && <ChevronRight size={13} strokeWidth={2} aria-hidden="true" />}
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <span className="trail-empty">All of Telangana</span>
+            )}
+            <span className="scope-tag">{scope}</span>
+          </div>
+          {stats.length > 0 && (
+            <dl className="stats">
+              {stats.map((stat) => (
+                <div key={stat.label}>
+                  <dt>{stat.label}</dt>
+                  <dd>{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <p className="summary-note">
+            <span className="live-dot" data-on={drawn > 0 || undefined} aria-hidden="true" />
+            {drawn > 0
+              ? `${plural(drawn, 'parcel', 'parcels')} drawn on the map`
+              : district && !mandal ? 'Choose a mandal to draw its parcels' : 'Zoom in or pick a village to draw parcels'}
           </p>
         </div>
 
         <div className="panel-foot">
           <Legend basemap={basemap} hasChoice={Boolean(mandal)} />
-          <button type="button" className="button" onClick={onClear} disabled={!district}>
-            <RotateCcw size={15} strokeWidth={2} aria-hidden="true" />
-            Clear
+          <button type="button" className="button button-quiet" onClick={onClear} disabled={!district}>
+            <RotateCcw size={14} strokeWidth={2} aria-hidden="true" />
+            Reset
           </button>
         </div>
       </div>

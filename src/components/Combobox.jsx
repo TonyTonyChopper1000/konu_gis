@@ -10,7 +10,7 @@ const SHOWN = 100;    // options rendered at once; typing narrows the list
  */
 export default function Combobox({
   label, placeholder, options, value, onChange, disabled = false, emptyText = 'No match',
-  hideLabel = false, icon: Icon = null,
+  hideLabel = false, icon: Icon = null, step = null,
 }) {
   const id = useId();
   const inputRef = useRef(null);
@@ -69,8 +69,11 @@ export default function Combobox({
   }
 
   return (
-    <div className="field" data-disabled={disabled || undefined}>
-      <label htmlFor={`${id}-input`} className={hideLabel ? 'visually-hidden' : undefined}>{label}</label>
+    <div className="field" data-disabled={disabled || undefined} data-filled={chosen ? true : undefined}>
+      <label htmlFor={`${id}-input`} className={hideLabel ? 'visually-hidden' : undefined}>
+        {step !== null && <span className="step" data-done={chosen ? true : undefined} aria-hidden="true">{step}</span>}
+        {label}
+      </label>
       <div className="field-control" data-lead={Icon ? true : undefined}>
         {Icon && <Icon className="field-lead" size={16} strokeWidth={2} aria-hidden="true" />}
         <input

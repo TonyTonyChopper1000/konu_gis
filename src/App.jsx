@@ -22,6 +22,12 @@ function useMediaQuery(query) {
   return matches;
 }
 
+function statusTone({ index, indexFailed, status }) {
+  if (indexFailed || status.failed) return 'error';
+  if (!index || status.loading) return 'loading';
+  return 'hint';
+}
+
 function statusMessage({ index, indexFailed, status }) {
   if (indexFailed) return 'The parcel data could not be loaded. Check that public/data is in place, then reload.';
   if (!index) return 'Loading the village list…';
@@ -183,7 +189,10 @@ export default function App() {
         onToggle={() => setCollapsed((value) => !value)}
       />
       <MapTools basemap={basemap} is3d={is3d} onBasemap={setBasemap} on3d={setIs3d} />
-      <StatusPill message={small && picked ? null : statusMessage({ index, indexFailed, status })} />
+      <StatusPill
+        message={small && picked ? null : statusMessage({ index, indexFailed, status })}
+        tone={statusTone({ index, indexFailed, status })}
+      />
       {small && picked && (
         <div className="sheet">
           <ParcelCard key={picked.feature.id} picked={picked} onClose={closeDetails} onZoom={zoomToPicked} />

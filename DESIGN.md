@@ -81,3 +81,21 @@ not animated.
 - A sliding highlight on the basemap switch, page-load choreography, and bounce.
 - Terrain relief in 3D: it rendered blank in testing, and Telangana's parcels gain
   little from it.
+
+## Visual refresh (November 2026)
+
+- **Basemap:** streets now use OpenFreeMap *Positron*, a quiet grey map, so the parcel
+  outlines carry the colour. 3D adds extruded buildings over it.
+- **Palette:** cool neutral surfaces (`#ffffff`, `#f5f7f9`, `#eaeef2`), slate ink
+  (`#101828`, `#475467`, `#667085`), deep teal brand `#0e7c6b` for the chosen place and
+  primary actions, orange `#f2561d` reserved for the picked parcel.
+- **Panel:** branded header; a large search field; the four filters as numbered steps
+  that turn teal once chosen; a place summary with a District › Mandal › Village trail,
+  a scope tag and stat tiles; colour key and Reset in a footer.
+- **Parcel card:** survey number as the headline, the place on one line, area as a
+  highlighted figure with acres–guntas, hectares and square metres beneath, the centre
+  point with a copy button, then Zoom and Google Maps actions.
+- **Toolbar and status:** basemap and 3D in one toolbar; the status pill carries an icon
+  (spinner while loading, warning on errors).
+- **Phones:** stat tiles and colour key are hidden to keep the map visible; the status
+  pill sits left of the zoom buttons; the details sheet has a grab handle.
