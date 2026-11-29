@@ -28,33 +28,62 @@ function cameraPadding(sheetOpen = false) {
     : { top: 120, bottom: 72, left: 28, right: 28 };
 }
 
-// Which side of a point the details card can open on without leaving the map
-// or sliding under the filter panel or the basemap buttons.
-function clearAnchor(map, lngLat) {
-  const point = map.project(lngLat);
+// Everything that floats over the map, as boxes in map pixels (with a margin), so
+// the details card never opens underneath it.
+function blockedBoxes(map) {
   const frame = map.getContainer().getBoundingClientRect();
-  const blocked = [...document.querySelectorAll('.panel, .tools')].map((element) => {
+  const selector = '.panel, .tools, .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group, .maplibregl-ctrl-bottom-left .maplibregl-ctrl';
+  return [...document.querySelectorAll(selector)].map((element) => {
     const box = element.getBoundingClientRect();
-    return [box.left - frame.left - 8, box.top - frame.top - 8, box.right - frame.left + 8, box.bottom - frame.top + 8];
+    return [box.left - frame.left - 10, box.top - frame.top - 10, box.right - frame.left + 10, box.bottom - frame.top + 10];
   });
-  const { width, height } = CARD;
-  const reach = POPUP_GAP + 10;    // the popup's offset plus its pointer
-  const corners = {
-    bottom: [point.x - width / 2, point.y - reach - height],
-    top: [point.x - width / 2, point.y + reach],
-    left: [point.x + reach, point.y - height / 2],
-    right: [point.x - reach - width, point.y - height / 2],
-    'bottom-left': [point.x, point.y - reach - height],
-    'bottom-right': [point.x - width, point.y - reach - height],
-    'top-left': [point.x, point.y + reach],
-    'top-right': [point.x - width, point.y + reach],
+}
+
+const REACH = POPUP_GAP + 10;    // the popup's offset plus its pointer
+const EDGE = 12;                 // keep the card this far from the map's edges
+
+// Where the card's box would be for each anchor, around a point on screen.
+function cardBoxes(point, { width, height }) {
+  const r = REACH;
+  return {
+    bottom: [point.x - width / 2, point.y - r - height],
+    top: [point.x - width / 2, point.y + r],
+    left: [point.x + r, point.y - height / 2],
+    right: [point.x - r - width, point.y - height / 2],
+    'bottom-left': [point.x, point.y - r - height],
+    'bottom-right': [point.x - width, point.y - r - height],
+    'top-left': [point.x, point.y + r],
+    'top-right': [point.x - width, point.y + r],
   };
-  for (const [anchor, [x, y]] of Object.entries(corners)) {
-    const box = [x, y, x + width, y + height];
-    const inside = x >= 8 && y >= 8 && box[2] <= frame.width - 8 && box[3] <= frame.height - 8;
+}
+
+// A side of the point where the whole card shows and covers none of the panels,
+// or undefined if there is none.
+function clearAnchor(map, lngLat, size = CARD) {
+  const point = map.project(lngLat);
+  const { clientWidth: width, clientHeight: height } = map.getContainer();
+  const blocked = blockedBoxes(map);
+  for (const [anchor, [x, y]] of Object.entries(cardBoxes(point, size))) {
+    const box = [x, y, x + size.width, y + size.height];
+    const inside = x >= EDGE && y >= EDGE && box[2] <= width - EDGE && box[3] <= height - EDGE;
     if (inside && !blocked.some((other) => boxesTouch(box, other))) return anchor;
   }
-  return undefined;    // nowhere is clear: let MapLibre choose
+  return undefined;
+}
+
+// A screen point where the parcel can sit with the card fully visible above it:
+// the middle of the widest strip of map not covered by the panel, near the top.
+function roomForCard(map, size) {
+  const { clientWidth: width, clientHeight: height } = map.getContainer();
+  let left = EDGE;
+  let right = width - EDGE;
+  for (const [x0, , x1] of blockedBoxes(map)) {
+    // A box hugging the left edge (the panel) narrows the strip from the left.
+    if (x0 <= EDGE + 20 && x1 < width / 2) left = Math.max(left, x1);
+  }
+  const x = Math.max(left + size.width / 2, Math.min((left + right) / 2, right - size.width / 2));
+  const y = Math.min(height - EDGE - 40, EDGE + 56 + size.height + REACH);
+  return [x, y];
 }
 
 function addParcelLayers(map, basemap) {
@@ -308,36 +337,81 @@ export default function MapView({
     // Only a new view moves the camera; opening or closing the details does not.
   }, [ready, view]);
 
-  // The details card, anchored to the parcel. On a phone the details open in a
-  // sheet instead, and this only keeps the parcel in the part of the map still showing.
+  // The details card, anchored to the parcel. It is placed only once the camera has
+  // stopped (a choice from the filters flies there first), on a side where the whole
+  // card shows and nothing floats over it. If no side has room, the map moves the
+  // parcel to where it does. On a phone the details open in a sheet instead, and this
+  // only keeps the parcel in the part of the map still showing.
+  const cardSize = useRef(CARD);
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !picked) return undefined;
-    // After a click the map stays put, so open the card on a side where all of it
-    // shows. If no side is clear (a click in a tight corner), bring the parcel to
-    // the middle of the open area instead. A choice from the filters moves the
-    // camera anyway; MapLibre then picks the side.
-    const anchor = picked.fromMap && usePopup ? clearAnchor(map, picked.lngLat) : undefined;
-    if (picked.fromMap && !anchor) {
-      const pad = cameraPadding(!usePopup);
-      map.easeTo({
-        center: picked.lngLat,
-        offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2],
-        duration: 500,
-      });
+
+    if (!usePopup) {
+      const point = map.project(picked.lngLat);
+      const pad = cameraPadding(true);
+      const { clientWidth: width, clientHeight: height } = map.getContainer();
+      const hidden = point.x < pad.left || point.x > width - pad.right || point.y < pad.top || point.y > height - pad.bottom;
+      if (picked.fromMap && hidden) {
+        map.easeTo({ center: picked.lngLat, offset: [(pad.left - pad.right) / 2, (pad.top - pad.bottom) / 2], duration: 500 });
+      }
+      return undefined;
     }
-    if (!usePopup) return undefined;
-    const popup = new maplibregl.Popup({
-      className: 'parcel-popup',
-      closeButton: false,
-      closeOnClick: false,
-      focusAfterOpen: false,
-      maxWidth: 'none',
-      offset: POPUP_GAP,
-      anchor,
-    }).setDOMContent(popupNode).setLngLat(picked.lngLat).addTo(map);
-    return () => popup.remove();
-  }, [ready, picked, usePopup, popupNode]);
+
+    let popup = null;
+    let cancelled = false;
+    let moved = false;
+
+    const open = (anchor) => {
+      popup?.remove();
+      popup = new maplibregl.Popup({
+        className: 'parcel-popup',
+        closeButton: false,
+        closeOnClick: false,
+        focusAfterOpen: false,
+        maxWidth: 'none',
+        offset: POPUP_GAP,
+        anchor,
+      }).setDOMContent(popupNode).setLngLat(picked.lngLat).addTo(map);
+      // Remember the card's real size for the next placement.
+      const box = popupNode.getBoundingClientRect();
+      if (box.width && box.height) cardSize.current = { width: box.width, height: box.height };
+    };
+
+    const place = () => {
+      if (cancelled) return;
+      const anchor = clearAnchor(map, picked.lngLat, cardSize.current);
+      if (!anchor && !moved) { moved = true; shift(); return; }
+      open(anchor ?? 'bottom');
+      // Opening measures the card. If its real size needs another side, or no side
+      // fits, adjust once.
+      const real = clearAnchor(map, picked.lngLat, cardSize.current);
+      if (real && real !== anchor) open(real);
+      else if (!real && !moved) {
+        moved = true;
+        popup.remove();
+        popup = null;
+        shift();
+      }
+    };
+
+    // Move the map so the parcel sits where the card fits above it, then place it.
+    const shift = () => {
+      const [x, y] = roomForCard(map, cardSize.current);
+      const { clientWidth: width, clientHeight: height } = map.getContainer();
+      map.once('moveend', place);
+      map.easeTo({ center: picked.lngLat, offset: [x - width / 2, y - height / 2], duration: 500 });
+    };
+
+    if (map.isMoving()) map.once('moveend', place);
+    else place();
+
+    return () => {
+      cancelled = true;
+      map.off('moveend', place);
+      popup?.remove();
+    };
+  }, [ready, picked, usePopup, popupNode, view]);
 
   return (
     <>
