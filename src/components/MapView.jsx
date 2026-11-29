@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {
-  buildBasemap, showBasemap, show3d, PARCEL_COLORS, PICKED_COLOR, LABEL_FONT,
+  buildBasemap, showBasemap, show3d, GHMC_COLORS, PARCEL_COLORS, PICKED_COLOR, LABEL_FONT,
 } from '../lib/basemap.js';
 import { loadVillage, trimCache } from '../lib/data.js';
 import { boxesTouch } from '../lib/geo.js';
@@ -11,7 +11,7 @@ import ParcelCard from './ParcelCard.jsx';
 
 const TELANGANA = [[77.2, 15.8], [81.4, 19.95]];
 const MIN_PARCEL_ZOOM = 12.5;       // below this, only the chosen village or mandal is drawn
-const MAX_VILLAGES_IN_VIEW = 48;    // more than this in view means "zoom in closer"
+const MAX_PARCELS_IN_VIEW = 25_000; // more than this in view means "zoom in closer"
 const NOTHING = ['==', ['id'], -1];
 const POPUP_GAP = 14;
 const CARD = { width: 320, height: 440 };    // the details card, roughly, for placing it
@@ -125,7 +125,7 @@ function addParcelLayers(map, basemap) {
  * once zoomed in, of every village in view, loading only those village files.
  */
 export default function MapView({
-  index, pinned, highlighted, picked, popup: usePopup, view, basemap, is3d,
+  index, mode, pinned, highlighted, picked, popup: usePopup, view, basemap, is3d,
   onPick, onClosePicked, onZoomPicked, onStatus,
 }) {
   const containerRef = useRef(null);
@@ -142,15 +142,22 @@ export default function MapView({
   const refresh = useCallback(async () => {
     const map = mapRef.current;
     const { index: tree, pinned: chosen, onStatus: report } = latest.current;
-    if (!map || !tree) return;
+    if (!map) return;
+    if (!tree) {    // switching data set: clear the map until the new index arrives
+      map.getSource('parcels')?.setData({ type: 'FeatureCollection', features: [] });
+      drawnRef.current = '';
+      report((status) => ({ ...status, parcels: 0 }));
+      return;
+    }
 
     const wanted = new Map(chosen.map((village) => [village.id, village]));
     let hint = null;
     if (map.getZoom() >= MIN_PARCEL_ZOOM) {
       const bounds = map.getBounds();
       const box = [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
-      const inView = tree.villages.filter((village) => boxesTouch(village.box, box));
-      if (inView.length > MAX_VILLAGES_IN_VIEW) hint = 'zoom-closer';
+      const inView = tree.villages.filter((village) => village && boxesTouch(village.box, box));
+      const parcels = inView.reduce((total, village) => total + village.count, 0);
+      if (parcels > MAX_PARCELS_IN_VIEW) hint = 'zoom-closer';
       else for (const village of inView) wanted.set(village.id, village);
     } else if (wanted.size === 0) {
       hint = 'zoom-in';
@@ -253,18 +260,26 @@ export default function MapView({
     const map = mapRef.current;
     if (!ready || !map) return;
     showBasemap(map, basemapRef.current, basemap, is3d);
-    const colors = PARCEL_COLORS[basemap];
+    const ghmc = mode === 'ghmc';
+    const colors = ghmc ? GHMC_COLORS[basemap] : PARCEL_COLORS[basemap];
     const ids = pinned.map((village) => village.id);
     const chosen = ids.length ? ['in', ['get', 'v'], ['literal', ids]] : false;
     const hovered = ['boolean', ['feature-state', 'hover'], false];
-    map.setPaintProperty('parcel-line', 'line-color', ['case', chosen, colors.focus, colors.line]);
+    const line = ghmc ? ['match', ['get', 'l'], 'orr', colors.orr, colors.ts] : colors.line;
+    map.setPaintProperty('parcel-line', 'line-color', ['case', chosen, colors.focus, line]);
+    // Zoom must stay at the top of the expression, so the choice goes inside each stop.
+    const focusWidth = ghmc ? 1.4 : 1;
+    map.setPaintProperty('parcel-line', 'line-width', [
+      'interpolate', ['linear'], ['zoom'],
+      12, ['case', chosen, 0.35 * focusWidth, 0.35], 15, ['case', chosen, focusWidth, 1], 18, ['case', chosen, 1.8 * focusWidth, 1.8],
+    ]);
     // A light tint marks the chosen village or mandal as an area, not just lines.
     map.setPaintProperty('parcel-fill', 'fill-color', ['case', chosen, colors.focus, PICKED_COLOR]);
     map.setPaintProperty('parcel-fill', 'fill-opacity', ['case', hovered, 0.24, chosen, 0.08, 0.02]);
     map.setPaintProperty('parcel-casing', 'line-color', colors.casing);
     map.setPaintProperty('parcel-label', 'text-color', colors.label);
     map.setPaintProperty('parcel-label', 'text-halo-color', colors.halo);
-  }, [ready, basemap, pinned, is3d]);
+  }, [ready, basemap, pinned, is3d, mode]);
 
   useEffect(() => {
     const map = mapRef.current;

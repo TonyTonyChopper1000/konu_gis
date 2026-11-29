@@ -34,6 +34,47 @@ npm run preview    # serve that build locally
 
 The build copies `public/data` (180 MB) into `dist/`. `dist/` can be hosted on any static file host.
 
+## Telangana and GHMC
+
+The panel has two tabs above the filters:
+
+| Tab | Data | Steps | Number |
+| --- | --- | --- | --- |
+| **Telangana** | Statewide TGRAC parcels (`public/data/parcels/`) | District → Mandal → Village → Survey number | Survey number |
+| **GHMC** | Town survey (inside the city) and ORR cadastral (out to the Outer Ring Road), `public/data/ghmc/` | Town survey: District → Mandal → Ward → Block → TS number. ORR: District → Mandal → Village → Survey number | TS number (town survey), survey number (ORR) |
+
+The two data sets are kept separate, so the statewide data is unchanged. In the GHMC
+tab both layers are drawn together: town survey in indigo, ORR in amber. The tab uses
+an indigo accent so the mode is clear.
+
+GHMC data (8.6 MB in 5 Parquet files):
+
+| Layer | Parcels | GIS_ID | Extra columns |
+| --- | --- | --- | --- |
+| Town survey | 147,217 in 2,792 ward/block areas, 16 mandals | `GH-TS-<area>-<parcel>` | `TS_No`, `ward`, `block`, `govt_land`, `ulc` |
+| ORR cadastral | 63,683 in 279 villages | `GH-ORR-<area>-<parcel>` | `survey_no`, `type`, `description` |
+
+Notes on the GHMC source:
+
+- The town survey file's `Survey_No` is the **TS number**; it is stored as `TS_No`.
+- 33 town survey and 3 ORR rows are left out: their outlines collapse to slivers under
+  3 points at 11 cm precision.
+- 6,310 town survey and 3,846 ORR parcels have no number in the source.
+- Ward and block names are kept as published in the Parquet files; the Ward and Block
+  filter menus show tidied labels (`WARD-30`, `Ward-30`, `WADR-30` → "Ward 30").
+- 24 town survey rows have no mandal or ward/block and 5 ORR rows no district; they
+  are listed under "Not given".
+- The ORR file uses pre-2016 district names (Patancheruvu under Medak, Malkajgiri
+  under Rangareddy), as published.
+- Tirumalagiri is not covered (the town survey layer stops at about latitude 17.456).
+- About 33,200 ORR parcels also appear in the statewide data. The tabs keep the two
+  apart, so nothing is drawn twice.
+
+Rebuild with `python scripts/build-ghmc.py ghmc_town_survey_wkt.csv ghmc_orr_cadastral_wkt.csv`
+(needs pyarrow, takes about 20 seconds). It fails if any GIS_ID repeats.
+
+GIS_IDs are unique across everything: statewide `TG-…`, GHMC `GH-TS-…` and `GH-ORR-…`.
+
 ## How 3.8 million parcels stay fast
 
 The browser never loads the whole state. `public/data` holds:
@@ -113,8 +154,8 @@ src/lib/
 src/styles.css           design tokens and all styles
 scripts/build-data.pl    CSV -> index.json + per-village JSON
 scripts/build-parquet.py per-village JSON -> one Parquet file per district
-scripts/parquet_to_geojson.py  Parquet -> GeoJSON, for sharing
-DESIGN.md                the design decisions
+scripts/build-ghmc.py    GHMC town survey + ORR CSVs -> public/data/ghmc/
+scripts/parquet_to_geojson.py  Parquet -> GeoJSON, for sharing (any of the files)
 ```
 
 ## Things to know
@@ -140,18 +181,3 @@ DESIGN.md                the design decisions
 - `npm install`, `npm run dev` and `npm run build` run cleanly on Node.js 22.
 - The app was run in headless Chromium against the real data (desktop 1440×900 and a
   390×844 phone): village search, the four filters, parcel picking, satellite and 3D.
-
-## Design skills
-
-Three agent skills guided the design and are included under `.agents/skills/`:
-
-| Skill | Source | Included |
-| --- | --- | --- |
-| taste-skill (`design-taste-frontend`) | `Leonxlnx/taste-skill` | `SKILL.md` and `references/` only |
-| impeccable | `pbakaus/impeccable` | Full skill folder |
-| Emil Kowalski's skills (`animate`, `emil-design-eng`, and others) | `emilkowalski/skills` | All skills |
-
-They were fetched with `git` on 29 November 2026 instead of `npx skills add`, for the
-same reason as above. taste-skill's page-building assets and Node scripts (39 MB) are
-left out; `npx skills add Leonxlnx/taste-skill` installs the full copy. Each keeps its
-own licence file. `DESIGN.md` records how they were applied.

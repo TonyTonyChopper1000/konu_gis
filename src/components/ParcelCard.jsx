@@ -8,6 +8,17 @@ export default function ParcelCard({ picked, onClose, onZoom }) {
   const [copied, setCopied] = useState(false);
   const survey = feature.properties.s;
   const gisId = feature.properties.g;
+  const layer = village.district.layer;
+  const townSurvey = layer.id === 'ts';
+  // Place, most specific first: block, ward, mandal for town survey; else village, mandal, district.
+  const place = townSurvey
+    ? [village.block, village.ward, village.mandal.label, 'Hyderabad']
+    : [village.label, village.mandal.label, village.district.label];
+  const extras = layer.extras
+    .filter(({ column }) => !['ward', 'block'].includes(column) && feature.extra?.[column])
+    .map(({ column, label }) => ({ label, value: feature.extra[column] }));
+  const source = layer.id === 'tg' ? 'TGRAC reference mapping'
+    : townSurvey ? 'GHMC town survey mapping' : 'ORR cadastral mapping';
   const { areaSqM, centre, parts } = measure(feature);
   const area = formatArea(areaSqM);
   const position = formatCentre(centre);
@@ -32,8 +43,11 @@ export default function ParcelCard({ picked, onClose, onZoom }) {
     <article className="card" aria-label={survey ? `Survey ${survey}` : 'Parcel details'}>
       <header className="card-head">
         <div className="card-id">
-          <p className="eyebrow">{survey ? 'Survey number' : 'Parcel'}</p>
-          <h2>{survey || 'Unnumbered'}</h2>
+          <p className="eyebrow">
+            {survey ? layer.numberLabel : 'Parcel'}
+            {layer.id !== 'tg' && <span className="layer-tag" data-layer={layer.id}>{townSurvey ? 'Town survey' : 'ORR'}</span>}
+          </p>
+          <h2>{survey || (townSurvey ? 'No TS number' : 'Unnumbered')}</h2>
           {gisId && (
             <p className="gis-id">
               <span>GIS ID</span>
@@ -49,11 +63,12 @@ export default function ParcelCard({ picked, onClose, onZoom }) {
       <p className="card-place">
         <MapPin size={14} strokeWidth={2} aria-hidden="true" />
         <span>
-          <strong>{village.label}</strong>
-          <span className="sep" aria-hidden="true">·</span>
-          {village.mandal.label}
-          <span className="sep" aria-hidden="true">·</span>
-          {village.district.label}
+          {place.map((part, position) => (
+            <span key={position}>
+              {position > 0 && <span className="sep" aria-hidden="true">·</span>}
+              {position === 0 ? <strong>{part}</strong> : part}
+            </span>
+          ))}
         </span>
       </p>
 
@@ -88,6 +103,14 @@ export default function ParcelCard({ picked, onClose, onZoom }) {
         </button>
       </div>
 
+      {extras.length > 0 && (
+        <dl className="extras">
+          {extras.map((item) => (
+            <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>
+          ))}
+        </dl>
+      )}
+
       <div className="card-actions">
         <button type="button" className="button button-strong" onClick={onZoom}>
           <Maximize2 size={15} strokeWidth={2} aria-hidden="true" />
@@ -103,7 +126,7 @@ export default function ParcelCard({ picked, onClose, onZoom }) {
         <Info size={13} strokeWidth={2} aria-hidden="true" />
         <span>
           {notes.length > 0 && `${notes.join(' ')} `}
-          Measured from the map outline. TGRAC reference mapping, not a legal boundary.
+          Measured from the map outline. {source}, not a legal boundary.
         </span>
       </p>
     </article>
