@@ -7,6 +7,7 @@ export default function ParcelCard({ picked, onClose, onZoom }) {
   const { feature, village, sameNumber } = picked;
   const [copied, setCopied] = useState(false);
   const survey = feature.properties.s;
+  const gisId = feature.properties.g;
   const { areaSqM, centre, parts } = measure(feature);
   const area = formatArea(areaSqM);
   const position = formatCentre(centre);
@@ -33,6 +34,12 @@ export default function ParcelCard({ picked, onClose, onZoom }) {
         <div className="card-id">
           <p className="eyebrow">{survey ? 'Survey number' : 'Parcel'}</p>
           <h2>{survey || 'Unnumbered'}</h2>
+          {gisId && (
+            <p className="gis-id">
+              <span>GIS ID</span>
+              <code>{gisId}</code>
+            </p>
+          )}
         </div>
         <button type="button" className="icon-button" onClick={onClose} aria-label="Close parcel details">
           <X size={16} strokeWidth={2} aria-hidden="true" />

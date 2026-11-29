@@ -14,7 +14,7 @@ const MIN_PARCEL_ZOOM = 12.5;       // below this, only the chosen village or ma
 const MAX_VILLAGES_IN_VIEW = 48;    // more than this in view means "zoom in closer"
 const NOTHING = ['==', ['id'], -1];
 const POPUP_GAP = 14;
-const CARD = { width: 320, height: 400 };    // the details card, roughly, for placing it
+const CARD = { width: 320, height: 440 };    // the details card, roughly, for placing it
 
 const widthAt = (base) => ['interpolate', ['linear'], ['zoom'], 12, 0.35 * base, 15, base, 18, 1.8 * base];
 

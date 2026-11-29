@@ -13,6 +13,9 @@ Needs pyarrow (pip install pyarrow).
 
 Columns, one row per parcel, sorted by mandal, village, then parcel:
 
+    GIS_ID                      unique id of the parcel, 'TG-<village_id>-<parcel>' with
+                                5 and 4 digits, e.g. TG-00116-0009. Stable across rebuilds
+                                of the same source data
     district, mandal, village   names (dictionary encoded, so almost free)
     village_id                  the village's id in index.json
     parcel                      position of the parcel within its village
@@ -35,6 +38,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 SCHEMA = pa.schema([
+    ('GIS_ID', pa.string()),
     ('district', pa.string()),
     ('mandal', pa.string()),
     ('village', pa.string()),
@@ -46,6 +50,11 @@ SCHEMA = pa.schema([
     ('polygon_sizes', pa.list_(pa.int32())),
 ])
 DELTA = {name: 'DELTA_BINARY_PACKED' for name in ('village_id', 'parcel', 'coords', 'ring_sizes', 'polygon_sizes')}
+DELTA['GIS_ID'] = 'DELTA_BYTE_ARRAY'    # ids share long prefixes with the row before
+
+
+def gis_id(village_id, parcel):
+    return f'TG-{village_id:05d}-{parcel:04d}'
 
 
 def slug(name):
@@ -60,6 +69,7 @@ def main(root):
     os.makedirs(out_dir, exist_ok=True)
     used = set()
     total = 0
+    all_ids = set()
 
     for district in index['districts']:
         name = slug(district['n'])
@@ -82,6 +92,8 @@ def main(root):
                 village['o'] = row
                 if len(raw['p']) != village['c']:
                     sys.exit(f"village {vid}: index says {village['c']} parcels, file has {len(raw['p'])}")
+                if vid > 99_999 or len(raw['p']) > 9_999:
+                    sys.exit(f'village {vid}: too large for the GIS_ID format')
                 for position, (survey, polygons) in enumerate(raw['p']):
                     coords, rings, polys = [], [], []
                     for polygon in polygons:
@@ -89,6 +101,7 @@ def main(root):
                         for ring in polygon:
                             rings.append(len(ring) // 2)
                             coords.extend(ring)
+                    cols['GIS_ID'].append(gis_id(vid, position))
                     cols['district'].append(district['n'])
                     cols['mandal'].append(mandal['n'])
                     cols['village'].append(village['n'])
@@ -105,10 +118,13 @@ def main(root):
         district['z'] = os.path.getsize(path)    # lets the app skip a HEAD request
         total += row
         print(f"{district['f']:32} {row:>9,} parcels {os.path.getsize(path) / 1e6:7.1f} MB")
+        all_ids.update(pq.read_table(path, columns=['GIS_ID']).column(0).to_pylist())
 
     with open(index_path, 'w') as handle:
         json.dump(index, handle, separators=(',', ':'))
-    print(f'{total:,} parcels in {len(index["districts"])} files')
+    if len(all_ids) != total:
+        sys.exit(f'GIS_ID not unique: {len(all_ids):,} ids for {total:,} parcels')
+    print(f'{total:,} parcels in {len(index["districts"])} files, {len(all_ids):,} unique GIS_IDs')
 
 
 if __name__ == '__main__':
