@@ -4,3 +4,4 @@ dist
 # Intermediate per-village JSON from build-data.pl; the app reads public/data/parcels/*.parquet
 public/data/v/
 public/data/.tmp
+__pycache__/

@@ -109,3 +109,9 @@ export const PARCEL_COLORS = {
   satellite: { line: 'rgba(255,255,255,0.85)', focus: '#ffd23f', casing: 'rgba(0,0,0,0.55)', label: '#ffffff', halo: 'rgba(0,0,0,0.8)' },
 };
 export const PICKED_COLOR = '#f2561d';
+
+// GHMC mode: town survey and ORR in their own colours; the chosen area in deep indigo.
+export const GHMC_COLORS = {
+  streets: { ts: '#7c83db', orr: '#c27c1a', focus: '#3730a3', casing: 'rgba(255,255,255,0)', label: '#312e81', halo: '#ffffff' },
+  satellite: { ts: '#c7d2fe', orr: '#fcd34d', focus: '#ffffff', casing: 'rgba(0,0,0,0.55)', label: '#ffffff', halo: 'rgba(0,0,0,0.8)' },
+};

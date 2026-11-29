@@ -4,6 +4,7 @@
     python scripts/parquet_to_geojson.py public/data/parcels/adilabad.parquet adilabad.geojson
     python scripts/parquet_to_geojson.py public/data/parcels/adilabad.parquet out.geojson --village Shamshabad
 
+Works for the statewide files and the GHMC ones (public/data/ghmc/ts, public/data/ghmc/orr).
 The result opens in QGIS, geopandas, kepler.gl, Mapshaper and so on. Needs pyarrow.
 Column layout is described at the top of scripts/build-parquet.py.
 """
@@ -36,7 +37,8 @@ def to_feature(row):
         {'type': 'Polygon', 'coordinates': polygons[0]} if len(polygons) == 1
         else {'type': 'MultiPolygon', 'coordinates': polygons}
     )
-    properties = {key: row[key] for key in ('GIS_ID', 'district', 'mandal', 'village', 'village_id', 'parcel', 'survey_no')}
+    shape = ('coords', 'ring_sizes', 'polygon_sizes')
+    properties = {key: value for key, value in row.items() if key not in shape}
     return {'type': 'Feature', 'properties': properties, 'geometry': geometry}
 
 
@@ -45,14 +47,15 @@ def main():
     parser.add_argument('parquet')
     parser.add_argument('geojson')
     parser.add_argument('--mandal', help='keep only this mandal (name as in the file)')
-    parser.add_argument('--village', help='keep only this village (name as in the file)')
+    parser.add_argument('--village', help='keep only this village, or ward/block area for GHMC (name as in the file)')
     args = parser.parse_args()
 
     filters = []
     if args.mandal:
         filters.append(('mandal', '=', args.mandal))
     if args.village:
-        filters.append(('village', '=', args.village))
+        column = 'area' if 'area' in pq.read_schema(args.parquet).names else 'village'
+        filters.append((column, '=', args.village))
     table = pq.read_table(args.parquet, filters=filters or None)
 
     with open(args.geojson, 'w') as out:

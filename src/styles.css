@@ -51,6 +51,14 @@
   :root { --control: 44px; }
 }
 
+/* GHMC mode: the same system in deep indigo, so the mode reads at a glance. */
+.app[data-mode="ghmc"] {
+  --brand: #4338ca;
+  --brand-ink: #3730a3;
+  --brand-soft: #eef2ff;
+  --brand-line: #c7d2fe;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body, #root { height: 100%; }
@@ -159,7 +167,52 @@ h1, h2, p, dl, dd, ul, ol { margin: 0; }
   color: var(--ink-3);
 }
 
-/* The four step-by-step filters, as one grouped block. */
+/* Telangana | GHMC: which data set the filters below work on. */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 4px;
+  border-radius: var(--radius-group);
+  background: var(--surface-3);
+}
+.mode-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.mode-tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--brand-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1), 0 0 0 1px var(--brand-line);
+}
+.mode-tabs button[aria-selected="true"] svg { color: var(--brand); }
+.mode-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.mode-tabs button[aria-selected="true"] .mode-count { background: var(--brand-soft); color: var(--brand-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .mode-tabs button:hover:not([aria-selected="true"]) { color: var(--ink); background: rgba(255, 255, 255, 0.5); }
+}
+
+/* The step-by-step filters, as one grouped block. */
 .panel-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -170,6 +223,11 @@ h1, h2, p, dl, dd, ul, ol { margin: 0; }
   background: var(--surface-2);
 }
 .panel-fields .field:nth-child(n + 3) { grid-column: 1 / -1; }
+/* GHMC district names carry their layer, so District and Mandal take full rows;
+   town survey then pairs Ward + Block above the TS number. */
+.panel-fields[data-mode="ghmc"] .field:nth-child(-n + 2) { grid-column: 1 / -1; }
+.panel-fields[data-steps="5"] .field:nth-child(3),
+.panel-fields[data-steps="5"] .field:nth-child(4) { grid-column: auto; }
 
 /* The current place: where you are, and its numbers. */
 .summary {
@@ -364,9 +422,11 @@ h1, h2, p, dl, dd, ul, ol { margin: 0; }
 }
 .field-control[data-lead] input:focus-visible { background: var(--field); }
 
-/* Lists under the two half-width filters open across the whole row. */
-.panel-fields .field:nth-child(1) .options { right: calc(-100% - 10px); }
-.panel-fields .field:nth-child(2) .options { left: calc(-100% - 10px); }
+/* Lists under the half-width filters open across the whole row. */
+.panel-fields:not([data-mode="ghmc"]) .field:nth-child(1) .options,
+.panel-fields[data-steps="5"] .field:nth-child(3) .options { right: calc(-100% - 10px); }
+.panel-fields:not([data-mode="ghmc"]) .field:nth-child(2) .options,
+.panel-fields[data-steps="5"] .field:nth-child(4) .options { left: calc(-100% - 10px); }
 
 .field input {
   width: 100%;
@@ -384,7 +444,7 @@ h1, h2, p, dl, dd, ul, ol { margin: 0; }
 .field input:focus-visible {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(14, 124, 107, 0.16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
 }
 .field input:disabled {
   background: transparent;
@@ -493,7 +553,7 @@ span.field-icon { pointer-events: none; }
   border-color: var(--brand);
   background: var(--brand);
   color: #ffffff;
-  box-shadow: 0 1px 2px rgba(14, 124, 107, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .icon-button {
@@ -665,7 +725,35 @@ span.field-icon { pointer-events: none; }
   justify-content: space-between;
   gap: 12px;
 }
-.card-id .eyebrow { color: var(--accent); }
+.card-id .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--accent); }
+
+.layer-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+.layer-tag[data-layer="orr"] { background: #fef3c7; color: #92400e; }
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.extras > div {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--text-xs);
+}
+.extras dt { color: var(--ink-3); }
+.extras dd { font-weight: 600; }
 
 .card h2 {
   margin-top: 2px;
@@ -847,7 +935,7 @@ span.field-icon { pointer-events: none; }
 /* ---- small screens ----------------------------------------------------------- */
 
 @media (max-width: 640px) {
-  .panel { top: 8px; left: 8px; right: 8px; width: auto; max-width: none; max-height: calc(100% - 140px); border-radius: 16px; }
+  .panel { top: 8px; left: 8px; right: 8px; width: auto; max-width: none; max-height: calc(100% - 196px); border-radius: 16px; }
   .panel-head { padding: 12px 12px 10px 14px; }
   .panel-mark { width: 36px; height: 36px; }
   .panel h1 { font-size: var(--text-lg); }
