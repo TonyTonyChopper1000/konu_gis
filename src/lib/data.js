@@ -75,7 +75,7 @@ const bySurvey = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
 
 function decodeVillage(village, raw) {
   const surveys = new Map();    // survey number -> positions in `features`
-  const features = raw.p.map(([survey, polygons], i) => {
+  const features = raw.p.map(([survey, polygons, gisId], i) => {
     const coordinates = polygons.map((rings) => rings.map(decodeRing));
     if (survey) {
       const list = surveys.get(survey);
@@ -84,7 +84,7 @@ function decodeVillage(village, raw) {
     return {
       type: 'Feature',
       id: village.id * ID_STRIDE + i,
-      properties: { s: survey, v: village.id, i },
+      properties: { s: survey, v: village.id, i, g: gisId },
       geometry: coordinates.length === 1
         ? { type: 'Polygon', coordinates: coordinates[0] }
         : { type: 'MultiPolygon', coordinates },
@@ -100,7 +100,7 @@ function decodeVillage(village, raw) {
 
 // ---- Parquet reading -----------------------------------------------------------
 
-const COLUMNS = ['survey_no', 'coords', 'ring_sizes', 'polygon_sizes'];
+const COLUMNS = ['GIS_ID', 'survey_no', 'coords', 'ring_sizes', 'polygon_sizes'];
 const KEPT_ROW_GROUPS = 10;     // recently read mandals, so neighbouring villages need no new download
 
 const files = new Map();        // district file -> Promise<{ file, metadata, starts }>
@@ -144,7 +144,7 @@ function readRowGroup(district, opened, group) {
   return rows;
 }
 
-// One Parquet row back into [survey, polygons], each ring a flat list of deltas.
+// One Parquet row back into [survey, polygons, GIS_ID], each ring a flat list of deltas.
 function toParcel(row) {
   const { coords, ring_sizes: rings, polygon_sizes: polygons } = row;
   let point = 0;
@@ -160,7 +160,7 @@ function toParcel(row) {
     }
     shapes.push(shape);
   }
-  return [row.survey_no, shapes];
+  return [row.survey_no, shapes, row.GIS_ID];
 }
 
 async function readVillage(village) {

@@ -41,7 +41,7 @@ The browser never loads the whole state. `public/data` holds:
 | File | Contents |
 | --- | --- |
 | `index.json` (1 MB) | Districts > mandals > villages, with parcel counts, extents, and where each village's rows start in its district file |
-| `parcels/<district>.parquet` (34 files, 0.1 to 11 MB) | Every parcel of the district: names, survey number and outline. One row group per mandal |
+| `parcels/<district>.parquet` (34 files, 0.1 to 11 MB) | Every parcel of the district: a unique `GIS_ID`, names, survey number and outline. One row group per mandal |
 
 The app loads `index.json` once. To draw a village it reads the footer of that
 district's Parquet file, then only the row group of the village's mandal, using HTTP
@@ -54,6 +54,9 @@ Any static host works as long as it answers range requests (GitHub Pages, Netlif
 Cloudflare, S3 and `npm run preview` all do).
 
 ### Sharing the data
+
+Every parcel has a unique, stable `GIS_ID` of the form `TG-<village id>-<parcel>`
+(for example `TG-00116-0009`). It is shown on the parcel card and carried into GeoJSON.
 
 The Parquet files are ordinary Parquet (zstd), readable by pandas, DuckDB, Polars,
 Spark or pyarrow. Outlines are stored compactly; columns are described at the top of

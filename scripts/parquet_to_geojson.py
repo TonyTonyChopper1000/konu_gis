@@ -36,7 +36,7 @@ def to_feature(row):
         {'type': 'Polygon', 'coordinates': polygons[0]} if len(polygons) == 1
         else {'type': 'MultiPolygon', 'coordinates': polygons}
     )
-    properties = {key: row[key] for key in ('district', 'mandal', 'village', 'village_id', 'parcel', 'survey_no')}
+    properties = {key: row[key] for key in ('GIS_ID', 'district', 'mandal', 'village', 'village_id', 'parcel', 'survey_no')}
     return {'type': 'Feature', 'properties': properties, 'geometry': geometry}
 
 
