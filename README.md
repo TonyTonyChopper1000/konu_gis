@@ -15,9 +15,8 @@ Vite + React, with MapLibre GL for the map.
 
 ## Run it
 
-> **Data is not in git.** `public/data/` (about 500 MB, 10,853 files) is listed in
-> `.gitignore`. Copy it in from `telangana-parcel-map.zip` before running:
-> unzip the archive and place its `public/data/` folder at `public/data/` here.
+The parcel data is in the repository (`public/data/`, 180 MB in 35 files), so a clone
+is ready to run.
 
 Needs Node.js 20.19+ or 22.12+.
 
@@ -33,8 +32,7 @@ npm run build      # production build in dist/
 npm run preview    # serve that build locally
 ```
 
-The build copies `public/data` (about 500 MB, 10,853 files) into `dist/`, so it takes a
-little while. `dist/` can be hosted on any static file host.
+The build copies `public/data` (180 MB) into `dist/`. `dist/` can be hosted on any static file host.
 
 ## How 3.8 million parcels stay fast
 
@@ -42,16 +40,30 @@ The browser never loads the whole state. `public/data` holds:
 
 | File | Contents |
 | --- | --- |
-| `index.json` (0.9 MB) | Districts > mandals > villages, with parcel counts and extents |
-| `v/<group>/<id>.json` | One file per village: each parcel's survey number and outline |
+| `index.json` (1 MB) | Districts > mandals > villages, with parcel counts, extents, and where each village's rows start in its district file |
+| `parcels/<district>.parquet` (34 files, 0.1 to 11 MB) | Every parcel of the district: names, survey number and outline. One row group per mandal |
 
-The app loads `index.json` once, then only the village files it needs: the chosen
-village or mandal, plus the villages in view once you zoom past level 12.5. A typical
-village file is 40 KB; the largest village has 3,139 parcels. Loaded villages are cached
-and the least recently used are dropped after 150,000 parcels.
+The app loads `index.json` once. To draw a village it reads the footer of that
+district's Parquet file, then only the row group of the village's mandal, using HTTP
+range requests (typically 0.2 to 1 MB). The ten most recent mandals are kept, so
+neighbouring villages need no new download. Loaded villages are cached and the least
+recently used are dropped after 150,000 parcels. Reading is done by
+[hyparquet](https://github.com/hyparam/hyparquet) with its zstd decompressor.
 
-Outlines are stored compactly (whole-number coordinates at about 11 cm, each point as a
-difference from the previous one) and decoded in `src/lib/data.js`.
+Any static host works as long as it answers range requests (GitHub Pages, Netlify,
+Cloudflare, S3 and `npm run preview` all do).
+
+### Sharing the data
+
+The Parquet files are ordinary Parquet (zstd), readable by pandas, DuckDB, Polars,
+Spark or pyarrow. Outlines are stored compactly; columns are described at the top of
+`scripts/build-parquet.py`. To get GeoJSON for QGIS or similar:
+
+```
+pip install pyarrow
+python scripts/parquet_to_geojson.py public/data/parcels/adilabad.parquet adilabad.geojson
+python scripts/parquet_to_geojson.py public/data/parcels/adilabad.parquet shamshabad.geojson --village Shamshabad
+```
 
 | Data | Count |
 | --- | --- |
@@ -68,7 +80,15 @@ difference from the previous one) and decoded in `src/lib/data.js`.
 perl scripts/build-data.pl /path/to/parcels_wkt.csv
 ```
 
-It needs only Perl and takes a few minutes.
+It needs only Perl and takes a few minutes. It writes `index.json` and per-village JSON
+in `public/data/v/`. Then pack those into Parquet (needs `pip install pyarrow`, about
+three minutes):
+
+```
+python scripts/build-parquet.py public/data
+```
+
+`public/data/v/` is then no longer needed and is ignored by git.
 
 ## Project layout
 
@@ -84,11 +104,13 @@ src/components/
   MapTools.jsx           Streets / Satellite / 3D
   StatusPill.jsx         the hint at the bottom of the map
 src/lib/
-  data.js                loads and decodes public/data, with a cache
+  data.js                reads index.json and the Parquet files, with a cache
   geo.js                 area, centre, bounds, number formats
   basemap.js             basemap style and parcel colours
 src/styles.css           design tokens and all styles
-scripts/build-data.pl    CSV -> public/data
+scripts/build-data.pl    CSV -> index.json + per-village JSON
+scripts/build-parquet.py per-village JSON -> one Parquet file per district
+scripts/parquet_to_geojson.py  Parquet -> GeoJSON, for sharing
 DESIGN.md                the design decisions
 ```
 

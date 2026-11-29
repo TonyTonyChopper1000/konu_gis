@@ -63,7 +63,7 @@ export default function App() {
     setVillageData(null);
     if (!village || !index) return undefined;
     let stale = false;
-    loadVillage(village, index.group).then(
+    loadVillage(village).then(
       (data) => { if (!stale) setVillageData(data); },
       () => { if (!stale) setStatus((current) => ({ ...current, failed: true })); },
     );
@@ -128,7 +128,7 @@ export default function App() {
     if (!hit) { setPicked(null); return; }
     const home = index.villages[hit.villageId];
     try {
-      const data = await loadVillage(home, index.group);
+      const data = await loadVillage(home);
       const feature = data.features[hit.position];
       const sameNumber = data.surveys.get(feature.properties.s)?.length ?? 1;
       showDetails({ feature, village: home, lngLat: hit.lngLat, sameNumber, fromMap: true });

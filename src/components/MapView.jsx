@@ -171,7 +171,7 @@ export default function MapView({
       if (current()) report((status) => ({ ...status, loading: true, hint }));
     }, 200);
     try {
-      const loaded = await Promise.all([...wanted.values()].map((village) => loadVillage(village, tree.group)));
+      const loaded = await Promise.all([...wanted.values()].map((village) => loadVillage(village)));
       if (!current()) return;
       const features = loaded.flatMap((data) => data.features);
       map.getSource('parcels').setData({ type: 'FeatureCollection', features });
