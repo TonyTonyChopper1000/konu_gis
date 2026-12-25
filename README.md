@@ -1,7 +1,49 @@
-# Telangana survey parcel map
+# KONU property search
+
+A map-first property search for Hyderabad. The list, the count, the filters and the pins always describe the same
+homes: the ones on the map right now.
+
+| Address | What it is |
+| --- | --- |
+| `/search` | Map, list, filters, Ask panel, compare. The whole search lives in the address bar |
+| `/property/<id>` | One home: pictures, cost, scores with their sources, 3D scene with the real sun |
+| `/project/<id>` | A real Hyderabad project, for information only: facts, source, site layout, sun and shade |
+| `/homes/<area>` | A server-rendered page for each locality |
+| `/parcels` | The survey parcel explorer, unchanged. Its notes are further down |
+
+**The 200 homes are fictional** and say "Demo data" wherever they appear. The projects are real; every fact has a source
+and a date, and none is offered for sale.
+
+## Run it
+
+Needs Node.js 20.19+ or 22.12+.
+
+```
+npm install
+npm run dev        # http://localhost:3000
+npm run check      # types, lint, unit tests
+npm run build && npm run e2e
+```
+
+With no settings the app runs on a database inside the server process (PGlite with PostGIS). That copy forgets enquiries
+when the server restarts, so set `DATABASE_URL` before real use.
+
+| Setting | Use |
+| --- | --- |
+| `DATABASE_URL` | Supabase or any Postgres with PostGIS. Run `npm run db:setup` once |
+| `NEXT_PUBLIC_SITE_URL` | Public address, for links and the sitemap |
+| `KONU_LEAD_WEBHOOK_URL`, `KONU_LEAD_WEBHOOK_SECRET` | Where enquiries are sent, and the key that signs them |
+| `IP_HASH_SALT` | Random text used to hash addresses for the enquiry limit |
+| `ANTHROPIC_API_KEY`, `ASK_MODEL` | Optional. With both, Ask uses that model; otherwise it uses built-in rules |
+| `DEMO_LISTINGS` | Number of demo homes, for load tests. Default 200 |
+
+The design rules, data rules and what is not finished are in [docs/property-search.md](docs/property-search.md).
+
+---
+
+# Telangana survey parcel map (`/parcels`)
 
 A full-screen map for finding and viewing survey parcels anywhere in Telangana.
-Vite + React, with MapLibre GL for the map.
 
 - **Search any village** by name, or choose **District → Mandal → Village → Survey
   number**. The parcels of the chosen mandal or village are drawn and tinted; a chosen
@@ -13,26 +55,7 @@ Vite + React, with MapLibre GL for the map.
   browse without the filters. Survey numbers appear on the parcels as you zoom in.
 - Basemaps: **Streets** (OpenStreetMap), **Satellite**, and a tilted **3D** view.
 
-## Run it
-
-The parcel data is in the repository (`public/data/`, 180 MB in 35 files), so a clone
-is ready to run.
-
-Needs Node.js 20.19+ or 22.12+.
-
-```
-npm install
-npm run dev
-```
-
-Then open the address Vite prints (usually http://localhost:5173).
-
-```
-npm run build      # production build in dist/
-npm run preview    # serve that build locally
-```
-
-The build copies `public/data` (180 MB) into `dist/`. `dist/` can be hosted on any static file host.
+The parcel data is in the repository (`public/data/`, 180 MB in 35 files), so a clone is ready to run.
 
 ## Telangana and GHMC
 
@@ -92,7 +115,7 @@ recently used are dropped after 150,000 parcels. Reading is done by
 [hyparquet](https://github.com/hyparam/hyparquet) with its zstd decompressor.
 
 Any static host works as long as it answers range requests (GitHub Pages, Netlify,
-Cloudflare, S3 and `npm run preview` all do).
+Cloudflare, S3 and `npm start` all do).
 
 ### Sharing the data
 
@@ -137,21 +160,19 @@ python scripts/build-parquet.py public/data
 ## Project layout
 
 ```
-index.html               page shell
-src/main.jsx             entry
-src/App.jsx              filter state, what is highlighted, where the camera goes
-src/components/
+src/parcels/App.jsx      filter state, what is highlighted, where the camera goes
+src/parcels/components/
   MapView.jsx            the map, parcel layers, loading by village, popup
   FilterPanel.jsx        village search, the four filters, summary and colour key
   Combobox.jsx           type-to-filter select used by the search and filters
   ParcelCard.jsx         parcel details (popup card, or bottom sheet on a phone)
   MapTools.jsx           Streets / Satellite / 3D
   StatusPill.jsx         the hint at the bottom of the map
-src/lib/
+src/parcels/lib/
   data.js                reads index.json and the Parquet files, with a cache
   geo.js                 area, centre, bounds, number formats
   basemap.js             basemap style and parcel colours
-src/styles.css           design tokens and all styles
+src/parcels/styles.css   design tokens and all styles
 scripts/build-data.pl    CSV -> index.json + per-village JSON
 scripts/build-parquet.py per-village JSON -> one Parquet file per district
 scripts/build-ghmc.py    GHMC town survey + ORR CSVs -> public/data/ghmc/
@@ -175,9 +196,3 @@ scripts/parquet_to_geojson.py  Parquet -> GeoJSON, for sharing (any of the files
   before using the satellite layer in a public or commercial product.
 - **3D** tilts the camera; the streets basemap shows buildings with height where
   OpenStreetMap has them. There is no terrain relief.
-
-## Testing status
-
-- `npm install`, `npm run dev` and `npm run build` run cleanly on Node.js 22.
-- The app was run in headless Chromium against the real data (desktop 1440×900 and a
-  390×844 phone): village search, the four filters, parcel picking, satellite and 3D.

@@ -8,7 +8,7 @@
 import { parquetMetadataAsync, parquetReadObjects, asyncBufferFromUrl } from 'hyparquet';
 import { compressors } from 'hyparquet-compressors';
 
-const BASE = import.meta.env?.BASE_URL ?? '/';
+const BASE = '/';
 const SCALE = 1_000_000;        // stored coordinates are degrees x 1,000,000
 const ID_STRIDE = 4096;         // larger than the parcel count of any village
 const MAX_CACHED_PARCELS = 150_000;

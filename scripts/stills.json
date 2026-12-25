@@ -1,0 +1,346 @@
+{
+ "tower-1": {
+  "type": "flat",
+  "t": "620",
+  "view": "street",
+  "id": "KN-11",
+  "floors": "24",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "tower-2": {
+  "type": "flat",
+  "t": "545",
+  "view": "aerial",
+  "id": "KN-11",
+  "floors": "24",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "tower-3": {
+  "type": "flat",
+  "t": "1100",
+  "view": "street",
+  "id": "KN-11",
+  "floors": "24",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "tower-4": {
+  "type": "flat",
+  "t": "560",
+  "view": "street",
+  "id": "KN-24",
+  "floors": "14",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "tower-5": {
+  "type": "flat",
+  "t": "980",
+  "view": "aerial",
+  "id": "KN-24",
+  "floors": "14",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "tower-6": {
+  "type": "flat",
+  "t": "1115",
+  "view": "aerial",
+  "id": "KN-24",
+  "floors": "14",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "villa-1": {
+  "type": "villa",
+  "t": "600",
+  "view": "street",
+  "id": "KN-1",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "villa-2": {
+  "type": "villa",
+  "t": "600",
+  "view": "garden",
+  "id": "KN-1",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "villa-3": {
+  "type": "villa",
+  "t": "1105",
+  "view": "street",
+  "id": "KN-1",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "villa-4": {
+  "type": "villa",
+  "t": "560",
+  "view": "aerial",
+  "id": "KN-1",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "villa-5": {
+  "type": "villa",
+  "t": "990",
+  "view": "street",
+  "id": "KN-7",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "villa-6": {
+  "type": "villa",
+  "t": "960",
+  "view": "garden",
+  "id": "KN-7",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "villa-7": {
+  "type": "villa",
+  "t": "1110",
+  "view": "garden",
+  "id": "KN-7",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "villa-8": {
+  "type": "villa",
+  "t": "985",
+  "view": "aerial",
+  "id": "KN-7",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "plot-1": {
+  "type": "plot",
+  "t": "560",
+  "view": "aerial",
+  "id": "KN-3",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "plot-2": {
+  "type": "plot",
+  "t": "600",
+  "view": "street",
+  "id": "KN-3",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "plot-3": {
+  "type": "plot",
+  "t": "1030",
+  "view": "street",
+  "id": "KN-3",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "plot-4": {
+  "type": "plot",
+  "t": "980",
+  "view": "aerial",
+  "id": "KN-9",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "farm-1": {
+  "type": "farmland",
+  "t": "540",
+  "view": "aerial",
+  "id": "KN-4",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "farm-2": {
+  "type": "farmland",
+  "t": "580",
+  "view": "street",
+  "id": "KN-4",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "farm-3": {
+  "type": "farmland",
+  "t": "1035",
+  "view": "street",
+  "id": "KN-4",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "farm-4": {
+  "type": "farmland",
+  "t": "990",
+  "view": "aerial",
+  "id": "KN-8",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "office-1": {
+  "type": "commercial",
+  "t": "600",
+  "view": "street",
+  "id": "KN-5",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "office-2": {
+  "type": "commercial",
+  "t": "555",
+  "view": "aerial",
+  "id": "KN-5",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "office-3": {
+  "type": "commercial",
+  "t": "1105",
+  "view": "street",
+  "id": "KN-5",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "scene-villa-07": {
+  "type": "villa",
+  "t": "420",
+  "view": "street",
+  "id": "KN-1",
+  "day": "2026-04-10",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "scene-villa-12": {
+  "type": "villa",
+  "t": "720",
+  "view": "street",
+  "id": "KN-1",
+  "day": "2026-04-10",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "scene-villa-18": {
+  "type": "villa",
+  "t": "1095",
+  "view": "street",
+  "id": "KN-1",
+  "day": "2026-04-10",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "scene-villa-21": {
+  "type": "villa",
+  "t": "1260",
+  "view": "street",
+  "id": "KN-1",
+  "day": "2026-04-10",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "scene-tower-07": {
+  "type": "flat",
+  "t": "420",
+  "view": "street",
+  "id": "KN-1",
+  "day": "2026-04-10",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "scene-tower-12": {
+  "type": "flat",
+  "t": "720",
+  "view": "street",
+  "id": "KN-1",
+  "day": "2026-04-10",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "scene-tower-18": {
+  "type": "flat",
+  "t": "1095",
+  "view": "street",
+  "id": "KN-1",
+  "day": "2026-04-10",
+  "size": [
+   1080,
+   720
+  ]
+ },
+ "scene-tower-21": {
+  "type": "flat",
+  "t": "1260",
+  "view": "street",
+  "id": "KN-1",
+  "day": "2026-04-10",
+  "size": [
+   1080,
+   720
+  ]
+ }
+}
