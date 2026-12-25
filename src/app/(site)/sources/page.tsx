@@ -3,17 +3,18 @@ import { ExternalLink } from 'lucide-react';
 import rera from '@data/rera.json';
 import { PageHead } from '@/components/ui/PageHead';
 import { projects } from '@/lib/data-files';
-import { db } from '@/lib/db/client';
-import { registerCounts } from '@/lib/db/projects';
 import { number } from '@/lib/format-inr';
 import { CHECKS, MAP_DATE } from '@/lib/legal';
+import { buildRecords, type ReraFile } from '@/lib/register';
 
 export const metadata: Metadata = { title: 'Where our records come from', description: 'Every source behind KONU’s project and land records, when it was read, what it can and cannot tell you, and how to check the rest yourself.', alternates: { canonical: '/sources' } };
-export const dynamic = 'force-dynamic';
+// Built once from the same files the database is loaded from. A server-rendered page here would pass the 12-function limit of Vercel's Hobby plan.
+export const dynamic = 'force-static';
 const day = (d: string) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d));
 
-export default async function Page() {
-  const n = await registerCounts(await db()), pinned = n.parcel + n.filed;
+export default function Page() {
+  const records = buildRecords(projects, rera as unknown as ReraFile), at = (p: string) => records.filter((r) => r.position === p).length;
+  const n = { total: records.length, parcel: at('parcel'), filed: at('filed'), none: at('none'), builder: at('builder') }, pinned = n.parcel + n.filed;
   const have = [
     { name: 'TG RERA public project map', url: rera.url, date: rera.fetched, gives: `${number(rera.projects.length)} registered projects: name, RERA number, village, mandal and survey numbers.`, limits: 'It is the map RERA publishes, not the full register, and many registered projects are missing from it. Positions are typed in by applicants and are often wrong, so we check each one. It has no prices, end dates or certificates. We leave out the boundary notes, because they often name private neighbours.' },
     { name: 'Bhu Naksha parcel map, from TGRAC', url: '/parcels', date: MAP_DATE, gives: '38,23,192 survey parcels in 10,852 villages, with their outlines and survey numbers.', limits: 'It shows shapes and numbers, not owners. It has no sub-divisions such as 83/1, some villages such as Tellapur have no numbered parcels, and it can sit some metres off. It is not a legal boundary.' },
