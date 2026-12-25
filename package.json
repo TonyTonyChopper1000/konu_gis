@@ -1,26 +1,60 @@
 {
-  "name": "telangana-parcel-map",
+  "name": "konu-property-search",
   "private": true,
-  "version": "1.0.0",
-  "type": "module",
+  "version": "2.0.0",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "hyparquet": "^1.33.0",
-    "hyparquet-compressors": "^1.1.3",
-    "lucide-react": "^1.84.0",
-    "maplibre-gl": "^5.24.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^6.3.0",
-    "vite": "^8.4.0"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "db:setup": "tsx scripts/db-setup.ts"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@electric-sql/pglite": "0.6.4",
+    "@electric-sql/pglite-postgis": "0.3.4",
+    "@fontsource-variable/anek-latin": "6.0.0",
+    "@fontsource/ibm-plex-sans": "6.0.0",
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "@react-three/postprocessing": "3.2.2",
+    "@tanstack/react-query": "5.108.9",
+    "@types/three": "0.187.0",
+    "gsap": "3.15.1",
+    "hyparquet": "1.35.3",
+    "hyparquet-compressors": "1.1.5",
+    "lucide-react": "1.96.0",
+    "maplibre-gl": "5.24.2",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "postgres": "4.3.0",
+    "postprocessing": "6.39.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "suncalc": "2.1.4",
+    "three": "0.187.0",
+    "zod": "4.6.7",
+    "zustand": "5.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   }
 }
