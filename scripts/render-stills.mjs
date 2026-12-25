@@ -1,4 +1,4 @@
-// Photographs our own 3D scene to make the listing pictures. Start the app first, then:
+// Photographs our own 3D scene to make the listing pictures. Start the app with STUDIO=1 first, then:
 //   node scripts/render-stills.mjs [http://localhost:3000] [only-names-containing] [out-dir]
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

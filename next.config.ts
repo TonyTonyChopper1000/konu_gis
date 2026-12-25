@@ -5,6 +5,8 @@ const config: NextConfig = {
   serverExternalPackages: ['@electric-sql/pglite', '@electric-sql/pglite-postgis'],
   outputFileTracingIncludes: { '/**': ['./supabase/migrations/*.sql', './data/*.json', './node_modules/@electric-sql/**/*'] },
   outputFileTracingExcludes: { '/**': ['./public/data/**'] },
+  // The bare scene used to photograph listing pictures is only built on request: STUDIO=1 npm run build
+  pageExtensions: process.env.STUDIO ? ['studio.tsx', 'tsx', 'ts'] : ['tsx', 'ts'],
   poweredByHeader: false,
   agentRules: false,
   devIndicators: false,
