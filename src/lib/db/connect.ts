@@ -1,7 +1,8 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { COST_CONFIG, seedListings } from '../seed';
-import type { Area } from '../types';
+import type { Area, Project } from '../types';
+import { buildRecords, placeOf, type ReraFile } from '../register';
 import { closeRing } from '../geo';
 
 export interface Db {
@@ -24,7 +25,7 @@ async function embedded(): Promise<Db> {
 async function remote(url: string): Promise<Db> {
   const { default: postgres } = await import('postgres');
   // prepare: false keeps it working behind Supabase's transaction pooler.
-  const sql = postgres(url, { prepare: false, max: 5 });
+  const sql = postgres(url, { onnotice: () => {}, prepare: false, max: 5 });
   return {
     query: async <T>(text: string, params: unknown[] = []) => (await sql.unsafe(text, params as never[])) as unknown as T[],
     exec: async (text) => { await sql.unsafe(text); },
@@ -32,7 +33,29 @@ async function remote(url: string): Promise<Db> {
   };
 }
 
-export async function migrate(db: Db) { await db.exec(await file('supabase/migrations/0001_property_search.sql')); }
+/** Every migration, in order. Each one is written so that running it again changes nothing. */
+export async function migrate(db: Db) {
+  const dir = 'supabase/migrations';
+  for (const name of (await readdir(path.join(process.cwd(), dir))).filter((n) => n.endsWith('.sql')).sort()) await db.exec(await file(`${dir}/${name}`));
+}
+
+/** Loads the real projects from data/. Rows are refreshed from the files, so correcting a file and deploying corrects the site. */
+export async function loadProjects(db: Db) {
+  const records = buildRecords(JSON.parse(await file('data/projects.json')) as Project[], JSON.parse(await file('data/rera.json')) as ReraFile);
+  for (let i = 0; i < records.length; i += 400) {
+    const rows = records.slice(i, i + 400).map((r) => ({ id: r.id, record: r, search: [r.name, r.builder, placeOf(r), r.village, r.mandal, r.rera?.number, r.survey?.text].filter(Boolean).join(' ').toLowerCase() }));
+    await db.query(
+      `insert into projects (id, name, builder, locality, village, mandal, district, status, rera, survey, position, has_plan, record, search, geom)
+       select x->>'id', r->>'name', r->>'builder', r->>'locality', r->>'village', r->>'mandal', r->>'district', r->>'status', r->'rera'->>'number', r->'survey'->>'text', r->>'position', (r->>'hasPlan')::boolean, r, x->>'search',
+         case when r->>'lng' is null then null else st_setsrid(st_makepoint((r->>'lng')::float8, (r->>'lat')::float8), 4326) end
+       from jsonb_array_elements($1::text::jsonb) x, lateral (select x->'record' as r) y
+       on conflict (id) do update set name = excluded.name, builder = excluded.builder, locality = excluded.locality, village = excluded.village, mandal = excluded.mandal, district = excluded.district, status = excluded.status, rera = excluded.rera,
+         survey = excluded.survey, position = excluded.position, has_plan = excluded.has_plan, record = excluded.record, search = excluded.search, geom = excluded.geom, loaded_at = now()`, [JSON.stringify(rows)]);
+  }
+  await db.query(`delete from projects where not (id = any(string_to_array($1, ',')))`, [records.map((r) => r.id).join(',')]);
+  await db.exec('analyze projects');
+  return records.length;
+}
 
 const COLUMNS = ['id', 'is_demo', 'mode', 'type', 'title', 'description', 'status', 'price', 'bhk', 'baths', 'carpet_sqft', 'builtup_sqft', 'super_sqft', 'land_sqyd', 'size_sqft', 'facing', 'floor', 'total_floors', 'age_years', 'parking', 'furnishing', 'gated', 'rera_registered', 'approval', 'possession_date', 'address', 'locality', 'area_id', 'building_id', 'building_name', 'photos', 'score_schools', 'score_commute', 'score_sunlight', 'score_flood', 'score_walk', 'scores', 'price_history', 'listed_at'];
 
@@ -60,9 +83,10 @@ export async function seed(db: Db, count = 200) {
 
 export async function connect(options: { url?: string; count?: number } = {}): Promise<Db> {
   const url = options.url ?? process.env.DATABASE_URL;
-  if (url) return remote(url);          // set up once with `npm run db:setup`
+  if (url) return remote(url);          // set up by `npm run build`, or by hand with `npm run db:setup`
   const db = await embedded();
   await migrate(db);
+  await loadProjects(db);
   await seed(db, options.count ?? Number(process.env.DEMO_LISTINGS ?? 200));
   return db;
 }

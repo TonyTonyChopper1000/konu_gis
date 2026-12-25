@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { MapProvider } from '@/lib/map/provider';
-import type { LngLat, ListingCard, Project } from '@/lib/types';
+import { placeOf } from '@/lib/register';
+import { projectScene } from '@/lib/scene/spec';
+import type { LngLat, ListingCard, Project, ProjectRecord } from '@/lib/types';
 import { homeName, mainArea, monthOf, overall, priceText } from '@/lib/listing-text';
 import type { Weights } from '@/lib/search-params';
 
@@ -66,12 +68,20 @@ export function ParcelInfo({ p }: { p: Parcel }) {
       <p className="mt-2 text-xs text-ink-2">Measured from the map outline. {p.source}, not a legal boundary.</p><a className="link mt-2 inline-flex min-h-11 items-center text-sm" href="/parcels">Open the survey explorer</a></div>
   );
 }
+const HOW = { builder: 'The pin is the builder’s own position.', parcel: 'The pin is on the survey parcels named in the RERA filing.', filed: 'The pin is the point given in the RERA filing. It has not been matched to a survey parcel.', none: '' };
+/** A project known only from the RERA register. */
+export function RecordInfo({ r }: { r: ProjectRecord }) {
+  return (
+    <div className="p-4" data-testid="record"><p className="text-sm text-ink-2">Real project, for information</p><h3 className="pr-10 text-2xl">{r.name}</h3><p className="text-sm">{placeOf(r)}</p>
+      <dl className="mt-3 grid gap-y-2 border-t border-line pt-3 text-sm"><div><dt className="text-ink-2">TG RERA number</dt><dd className="font-semibold">{r.rera?.number ?? 'Not found'}</dd></div><div><dt className="text-ink-2">Survey numbers</dt><dd className="line-clamp-3 font-semibold break-words">{r.survey?.text ?? 'Not published'}</dd></div></dl>
+      <p className="mt-3 text-[13px] text-ink-2">{HOW[r.position]}</p><button type="button" className="btn btn-main mt-3 w-full" onClick={() => openOverlay({ kind: 'project', id: r.id })}>Open the legal record</button></div>
+  );
+}
 export function ProjectInfo({ p, onFly }: { p: Project; onFly: () => void }) {
   return (
     <div className="p-4" data-testid="project"><p className="text-sm text-ink-2">Real project, for information</p><h3 className="pr-10 text-2xl">{p.name}</h3><p className="text-sm">{p.builder}, {p.locality}</p>
-      {p.unverified ? <p className="mt-2 rounded-lg bg-sunk p-2.5 text-sm">{p.note}</p> : null}
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 text-sm">{[{ label: 'Status', value: p.status }, ...p.facts].slice(0, 6).map((f) => <div key={f.label}><dt className="text-ink-2">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>)}</dl>
-      <div className="mt-3 grid gap-2">{p.layout ? <button type="button" className="btn btn-main" onClick={onFly}>Fly into the site</button> : <p className="text-sm text-ink-2">The builder has not published a site plan we could trace.</p>}<button type="button" className="btn" onClick={() => openOverlay({ kind: 'project', id: p.id })}>All details</button></div>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 text-sm">{[{ label: 'Status', value: p.status }, { label: 'TG RERA number', value: p.legal.rera ?? 'Not published' }, ...p.facts].slice(0, 6).map((f) => <div key={f.label}><dt className="text-ink-2">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>)}</dl>
+      <div className="mt-3 grid gap-2">{projectScene(p) ? <button type="button" className="btn btn-main" onClick={onFly}>Fly into the site</button> : null}<button type="button" className="btn" onClick={() => openOverlay({ kind: 'project', id: p.id })}>Legal record and facts</button></div>
       <p className="mt-3 text-xs text-ink-2">Not listed for sale by KONU. Source: <a className="underline" href={p.source.url} target="_blank" rel="noreferrer">{p.source.name}</a>, checked {monthOf(p.checked)}.</p></div>
   );
 }

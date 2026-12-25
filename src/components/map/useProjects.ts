@@ -13,7 +13,7 @@ const STYLE: LayerStyle[] = [
 ];
 // A thin slab, because an extrusion layer blends once: overlapping shadows do not get darker.
 const SHADOW: LayerStyle[] = [{ type: 'fill-extrusion', minzoom: 13, paint: { 'fill-extrusion-color': '#12263a', 'fill-extrusion-height': 0.4, 'fill-extrusion-opacity': 0.28, 'fill-extrusion-vertical-gradient': false } }];
-const BUILT: LayerStyle[] = [{ type: 'fill-extrusion', minzoom: 12.5, clickable: true, paint: { 'fill-extrusion-color': ['match', ['get', 'kind'], 'club', '#bcd6ea', '#ffffff'], 'fill-extrusion-height': ['*', ['get', 'height'], ['get', 'o']], 'fill-extrusion-opacity': 0.96 } }];
+const BUILT: LayerStyle[] = [{ type: 'fill-extrusion', minzoom: 12.5, clickable: true, paint: { 'fill-extrusion-color': ['match', ['get', 'kind'], 'club', '#bcd6ea', '#ffffff'], 'fill-extrusion-height': ['*', ['max', 0.6, ['get', 'height']], ['get', 'o']], 'fill-extrusion-opacity': 0.96 } }];
 const none: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 export function hull(points: LngLat[]): LngLat[] {

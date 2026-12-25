@@ -86,7 +86,7 @@ export function demoScene(type: PropertyType, o: { id: string; title: string; pr
 
 /** A real project: simple blocks at the published positions and floor counts. Never a finished design. */
 export function projectScene(p: Project): SceneSpec | null {
-  if (!p.layout) return null;
+  if (!p.layout?.buildings.some((b) => b.height > 0)) return null; // no plan, or a plan without published floor counts
   const towers = p.layout.buildings.map((b): SceneTower => ({ id: b.id, name: b.name, blocks: b.blocks, height: b.height, floors: b.floors, kind: b.kind === 'club' ? 'club' : 'tower' }));
   return {
     id: p.id, title: p.name, kind: 'project', lat: p.lat, lng: p.lng, seed: hash(p.id) % 9973,

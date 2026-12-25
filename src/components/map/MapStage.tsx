@@ -1,8 +1,9 @@
 'use client';
+import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import { Box, Layers, LocateFixed, Minus, PenTool, Plus, Satellite, Sun as SunIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Area, ClusterPin, LngLat, ListingCard, Project, SearchResponse } from '@/lib/types';
+import type { Area, ClusterPin, LngLat, ListingCard, Project, ProjectsResponse, SearchResponse } from '@/lib/types';
 import { boundsOf, decodeRing, toLngLat } from '@/lib/geo';
 import { POI_KINDS, type MapProvider, type MapView, type PoiKind } from '@/lib/map/provider';
 import type { Weights } from '@/lib/search-params';
@@ -12,18 +13,25 @@ import { clock, daylight, istNow, sunAt } from '@/lib/scene/sun';
 import { useKept, useUi } from '@/lib/store';
 import { Toggle } from '../ui/bits';
 import { DrawTool, outline, OUTLINE_STYLE } from './DrawTool';
-import { Anchored, BuildingUnits, HomePreview, ParcelInfo, ProjectInfo } from './MapCards';
+import { Anchored, BuildingUnits, HomePreview, ParcelInfo, ProjectInfo, RecordInfo } from './MapCards';
 import { NAMES_FROM, Pins } from './Pins';
 import { toParcel, useParcels, type Parcel } from './useParcels';
+import { getRecord } from '../property/Overlays';
 import { useProjects } from './useProjects';
 
 const POI_NAME: Record<PoiKind, string> = { schools: 'Schools and colleges', hospitals: 'Hospitals and clinics', metro: 'Metro and rail stations', workplaces: 'Offices' };
 const REACH = [{ type: 'fill' as const, paint: { 'fill-color': '#2f62b5', 'fill-opacity': 0.06 } }, { type: 'line' as const, paint: { 'line-color': '#2f62b5', 'line-width': 2, 'line-dasharray': [2, 2] } }];
+/** Registered projects: small sky-blue squares would hide each other, so they are dots until there is room for names. */
+const REGISTER = [
+  { type: 'circle' as const, clickable: true, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, 2.6, 11, 4.2, 15, 7], 'circle-color': '#1f6fa6', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5 } },
+  { type: 'symbol' as const, clickable: true, minzoom: 12.8, layout: { 'text-field': ['get', 'name'], 'text-size': 12, 'text-offset': [0, 0.8], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true }, paint: { 'text-color': '#12263a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.8 } },
+];
+const PICKED_LAND = [{ type: 'fill' as const, paint: { 'fill-color': '#2f62b5', 'fill-opacity': 0.16 } }, { type: 'line' as const, paint: { 'line-color': '#2f62b5', 'line-width': 2.4 } }];
 const NONE: LngLat[] = [];
 const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 interface Props {
-  view: MapView; dark: boolean; small: boolean; hidden: boolean; data: SearchResponse | null; items: ListingCard[]; weights: Weights; filters: Filters;
+  view: MapView; dark: boolean; small: boolean; hidden: boolean; register: ProjectsResponse['points'] | null; data: SearchResponse | null; items: ListingCard[]; weights: Weights; filters: Filters;
   area: Area | null; draw: string | null; projects: Project[]; drawing: boolean; bottomInset: number; project: string | null; setProject: (id: string | null) => void;
   onReady: (m: MapProvider) => void; onRest: (m: MapProvider) => void; onFail: () => void; onDrawn: (r: LngLat[]) => void; onDrawing: (v: boolean) => void; onFly: (p: Project, m: MapProvider) => void;
 }
@@ -38,7 +46,7 @@ export function MapStage(p: Props) {
     let live = true, m: MapProvider | null = null; const slow = setTimeout(() => setSlow(true), 6000);
     void import('@/lib/map/maplibre').then(async ({ MapLibreProvider }) => {
       if (!live || !el.current) return; m = new MapLibreProvider(); const mine = m; mine.on('fail', () => cb.current.onFail());
-      await mine.mount(el.current, first.current, { dark: p.dark, label: 'Map of homes. Use the arrow keys to move and plus or minus to zoom.' }); if (!live) return;
+      await mine.mount(el.current, first.current, { dark: p.dark, label: 'Map of projects and homes. Use the arrow keys to move and plus or minus to zoom.' }); if (!live) return;
       setMap(mine); setSlow(false); cb.current.onReady(mine);
     }).catch((e) => { console.error(e); if (live) cb.current.onFail(); }).finally(() => clearTimeout(slow));
     return () => { live = false; clearTimeout(slow); m?.destroy(); setMap(null); };
@@ -51,7 +59,7 @@ export function MapStage(p: Props) {
     offs.push(map.on('press', (hit, at) => {
       const ui = useUi.getState(); if (!hit) { ui.set({ selected: null, building: null }); setParcel(null); setProject(null); return; }
       if (hit.layer === 'dots') { const b = String(hit.properties.building); ui.set(b ? { building: b, selected: null } : { selected: String(hit.properties.id), building: null }); setParcel(null); setProject(null); }
-      else if (hit.layer.startsWith('project')) { setProject(String(hit.properties.id)); setParcel(null); ui.set({ selected: null, building: null }); }
+      else if (hit.layer.startsWith('project') || hit.layer.startsWith('register')) { setProject(String(hit.properties.id)); setParcel(null); ui.set({ selected: null, building: null }); }
       else if (hit.layer.startsWith('parcel')) { const x = toParcel(Number(hit.properties.v), Number(hit.properties.i)); setParcel(x); setParcelAt(at); setProject(null); ui.set({ selected: null, building: null }); }
     }), map.on('hover', (hit) => { if (hit?.layer === 'dots' && !hit.properties.building) useUi.getState().set({ hovered: String(hit.properties.id) }); else if (useUi.getState().hovered && !document.querySelector('.pill:hover, article:hover')) useUi.getState().set({ hovered: null }); }));
     return () => { clearTimeout(t); ro.disconnect(); offs.forEach((f) => f()); };
@@ -74,6 +82,10 @@ export function MapStage(p: Props) {
   const cluster = (c: ClusterPin) => { if (!map) return; const [w, s, e, n] = c.bounds, { lng, lat } = { lng: (w + e) / 2, lat: (s + n) / 2 }, z = map.getView().zoom; if (e - w < 1e-4 && n - s < 1e-4) map.moveTo({ lng, lat, zoom: Math.min(17, z + 2.5) }); else map.fit(c.bounds, { padding: 70, maxZoom: Math.max(z + 1.4, 12) }); };
   const locate = () => { setNote('Finding you'); if (!navigator.geolocation) { setNote('This browser cannot share a location.'); return; } navigator.geolocation.getCurrentPosition((g) => { setNote(null); map?.moveTo({ lng: g.coords.longitude, lat: g.coords.latitude, zoom: 14 }, { ms: 900 }); }, (e) => setNote(e.code === 1 ? 'Location is blocked for this site. Allow it in the browser, or search for a place.' : 'Your location could not be found. Search for a place instead.'), { timeout: 9000 }); };
   useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 6000); return () => clearTimeout(t); }, [note]);
+  const chosen = useQuery({ queryKey: ['record', p.project], enabled: !!p.project, queryFn: ({ signal }) => getRecord(p.project!, signal) }), record = p.project ? chosen.data : undefined;
+  const named = useMemo(() => new Set(p.projects.map((x) => x.id)), [p.projects]);
+  useEffect(() => { map?.setGeo('register', { type: 'FeatureCollection', features: (p.register ?? []).filter((x) => !named.has(x.id)).map((x) => ({ type: 'Feature', properties: { id: x.id, name: x.name }, geometry: { type: 'Point', coordinates: [x.lng, x.lat] } })) }, REGISTER); }, [map, p.register, named]);
+  useEffect(() => { map?.setGeo('chosen-land', record?.parcels.length ? outline(record.parcels.map((x) => x.ring)) : empty, PICKED_LAND); }, [map, record]);
   const siteSpots = useMemo(() => p.projects.map((x): LngLat => [x.lng, x.lat]), [p.projects]);
   const light = daylight(now.day, 17.42, 78.38);
   const zoomed = map ? map.getView().zoom : 0;
@@ -98,6 +110,7 @@ export function MapStage(p: Props) {
           {!p.hidden && at && building && !selected ? <Anchored key={building} map={map} at={at} small={p.small} onClose={close} label="Homes in this building"><BuildingUnits id={building} inSearch={inSearch} /></Anchored> : null}
           {!p.hidden && parcel ? <Anchored key={parcel.key} map={map} at={parcelAt} small={p.small} onClose={close} label="Survey record"><ParcelInfo p={parcel} /></Anchored> : null}
           {!p.hidden && project ? <Anchored key={project.id} map={map} at={[project.lng, project.lat]} small={p.small} onClose={close} label={project.name}><ProjectInfo p={project} onFly={() => { setTilt(true); p.onFly(project, map); }} /></Anchored> : null}
+          {!p.hidden && !project && record && record.lng !== null && record.lat !== null ? <Anchored key={record.id} map={map} at={[record.lng, record.lat]} small={p.small} onClose={close} label={record.name}><RecordInfo r={record} /></Anchored> : null}
         </>
       )}
     </div>

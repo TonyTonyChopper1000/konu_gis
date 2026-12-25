@@ -74,9 +74,32 @@ export interface SiteLayout {
   buildings: Building[];
   pools: LngLat[][]; lawns: LngLat[][]; courts: LngLat[][];
 }
+/** What the builder itself states about approvals. Null when it does not say. */
+export interface ProjectLegal { rera: string | null; permit: string | null; survey: string | null; plots: string | null; village: string | null }
 export interface Project {
+  legal: ProjectLegal;
   id: string; name: string; builder: string; locality: string; status: string; lng: number; lat: number;
   unverified: boolean; note: string | null; source: { name: string; url: string }; checked: string;
   facts: { label: string; value: string }[];
   layout: SiteLayout | null;
 }
+
+/** How the pin was placed. 'parcel': on the filed survey numbers. 'filed': the point in the RERA filing. */
+export type Position = 'builder' | 'parcel' | 'filed' | 'none';
+export interface SourceRef { name: string; url: string; checked: string }
+export interface SurveyParcel { gisId: string; survey: string; village: string; ring: LngLat[] }
+/** Everything on record for one real project. */
+export interface ProjectRecord {
+  id: string; name: string; builder: string | null; locality: string | null; village: string | null; mandal: string | null; district: string | null; pin: string | null;
+  status: string | null; note: string | null; hasPlan: boolean; position: Position; lng: number | null; lat: number | null;
+  rera: { number: string; onMap: boolean; source: SourceRef } | null;
+  permit: { number: string; source: SourceRef } | null;
+  survey: { text: string; plots: string | null; source: SourceRef } | null;
+  parcels: SurveyParcel[];
+  /** The survey parcel that the builder's own map position falls on. */
+  under: { survey: string; village: string; agrees: boolean | null } | null;
+  gap: number | null;
+  sources: SourceRef[];
+}
+export interface ProjectCard { id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
+export interface ProjectsResponse { total: number; unplaced: number; items: ProjectCard[]; points: { id: string; name: string; lng: number; lat: number }[] }
