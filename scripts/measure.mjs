@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 const [, , what, base = 'http://localhost:3100'] = process.argv;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-if (what === 'vitals') for (const url of ['/search', '/property/KN-00001', '/homes/kokapet']) {
+if (what === 'vitals') for (const url of ['/search', '/project/my-home-bhooja', '/homes/kokapet']) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage(), s = await c.newCDPSession(p); let bytes = 0, js = 0; const kinds = new Map();
   await s.send('Network.enable'); s.on('Network.responseReceived', (e) => kinds.set(e.requestId, e.type)); s.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; if (kinds.get(e.requestId) === 'Script') js += e.encodedDataLength; });
   await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: (9e6 / 8), uploadThroughput: (1.5e6 / 8) }); await s.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -16,7 +16,7 @@ if (what === 'pan') {
   const at0 = p.url(); await p.mouse.move(m.x + 400, m.y + 400); await p.mouse.down(); await p.evaluate(() => { f.length = 0; long = 0; }); for (let i = 0; i < 90; i++) { await p.mouse.move(m.x + 400 + Math.sin(i / 12) * 220, m.y + 400 + Math.cos(i / 9) * 130); await p.waitForTimeout(12); } await p.mouse.up();
   const r = await p.evaluate(() => { const a = f.slice(2).sort((x, y) => x - y); return { fps: 1000 / (a.reduce((x, y) => x + y, 0) / a.length), p95: a[Math.floor(a.length * 0.95)], long, dom: document.querySelectorAll('.pin').length }; }); await p.waitForTimeout(900); if (p.url() === at0) throw new Error('The map did not move, so this number means nothing.'); console.log(`pan: ${r.fps.toFixed(1)} frames a second, 95th percentile frame ${r.p95.toFixed(0)} ms, blocked ${Math.round(r.long)} ms, ${r.dom} map buttons`);
 }
-if (what === 'scene') for (const url of ['/property/KN-00001', '/project/my-home-vyoma']) {
+if (what === 'scene') for (const url of ['/project/my-home-vyoma']) {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); await p.goto(base + url); const s = p.getByTestId('scene').first(); await s.scrollIntoViewIfNeeded(); await s.getByRole('button', { name: /in 3D/ }).first().click(); await p.waitForFunction(() => window.konuScene, null, { timeout: 60000 });
   for (const q of ['High', 'Medium', 'Low']) { await s.getByRole('button', { name: '3D quality' }).click(); await p.getByRole('button', { name: new RegExp(`^${q}`, 'i') }).click(); await p.evaluate(() => { window.konuScene = undefined; }); await p.waitForTimeout(1500); await p.waitForFunction(() => window.konuScene, null, { timeout: 60000 }); console.log(url, q, JSON.stringify(await p.evaluate(() => window.konuScene))); }
   await p.close();

@@ -1,17 +1,19 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { connect, type Db } from '@/lib/db/connect';
-import { getListings, search, type SearchQuery } from '@/lib/db/search';
+import { connect, loadListings, migrate, type Db } from '@/lib/db/connect';
+import { getListings, hasHomes, search, type SearchQuery } from '@/lib/db/search';
 import { DEFAULT_WEIGHTS, PAGE_SIZE } from '@/lib/search-params';
 import { encodeRing, inRing } from '@/lib/geo';
 import type { Area, Bounds, LngLat } from '@/lib/types';
 import areas from '@data/areas.json';
+import { seedListings } from '../fixtures/homes';
 
 let db: Db;
 const ALL: Bounds = [77.8, 17, 79, 17.8];
 const q = (over: Partial<SearchQuery> = {}): SearchQuery => ({ filters: { mode: 'buy' }, sort: 'recommended', weights: DEFAULT_WEIGHTS, bounds: ALL, zoom: 13, page: 0, area: null, draw: null, ...over });
 const rect = (e: number): LngLat[] => [[0, 0], [e, 0], [e, 4], [0, 4]];
 
-beforeAll(async () => { db = await connect({ url: '' }); });
+let startsEmpty: boolean;
+beforeAll(async () => { db = await connect({ url: '' }); startsEmpty = !(await hasHomes(db)); await loadListings(db, seedListings(areas as unknown as Area[])); });
 afterAll(() => db.close());
 
 describe('counting rules', () => {
@@ -106,9 +108,14 @@ describe('filters and sorting', () => {
   });
 });
 
-it('flags every seeded listing as demo data and invents no RERA number', async () => {
-  const [row] = await db.query<{ n: number }>('select count(*)::int as n from listings where not is_demo');
-  expect(row!.n).toBe(0);
-  const [l] = await getListings(db, ['KN-00001']);
-  expect(JSON.stringify(l)).not.toMatch(/P0\d{8,}/);
+describe('made-up homes', () => {
+  it('are never loaded by the app itself', () => { expect(startsEmpty).toBe(true); });
+  it('are flagged in the fixture and carry no RERA number', async () => {
+    const [row] = await db.query<{ n: number }>("select count(*)::int as n from listings where not is_demo and id like 'KN-%'"); expect(row!.n).toBe(0);
+    expect(JSON.stringify((await getListings(db, ['KN-00001']))[0])).not.toMatch(/P0\d{8,}/);
+  });
+  it('are taken out by the next set-up, and real listings stay', async () => {
+    await db.exec("update listings set is_demo = false where id = 'KN-00002'"); await migrate(db);
+    expect(await db.query("select id from listings where id like 'KN-%'")).toEqual([{ id: 'KN-00002' }]);
+  });
 });

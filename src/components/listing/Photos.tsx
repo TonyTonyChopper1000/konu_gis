@@ -1,7 +1,6 @@
 'use client';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { STILL_VIEW, stillUrl } from '@/lib/stills';
 
 /** Swipe on touch, arrows on a mouse. The arrows never open the home. `onOpen` gets the picture for the opening move. */
 export function Photos({ ids, title, eager, onOpen, href, rounded = 'rounded-t-card' }: { ids: string[]; title: string; eager?: boolean; onOpen?: (img: HTMLImageElement | null) => void; href?: string; rounded?: string }) {
@@ -13,7 +12,7 @@ export function Photos({ ids, title, eager, onOpen, href, rounded = 'rounded-t-c
       {ok.length === 0 ? <div className="grid h-full place-items-center text-sm text-ink-2">No pictures yet</div> : (
         <div ref={track} className="scroll-x flex h-full snap-x snap-mandatory" onScroll={(e) => { const i = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth); if (i !== at) setAt(i); }}>
           {show.map((id, i) => {
-            const img = <img src={stillUrl(id)} alt={`${title}, ${STILL_VIEW[id]?.toLowerCase() ?? 'view'}, 3D picture`} width={1080} height={720} loading={eager && i === 0 ? 'eager' : 'lazy'} fetchPriority={eager && i === 0 ? 'high' : 'auto'} decoding="async" className="h-full w-full object-cover" onError={() => setBad((b) => [...b, id])} />;
+            const img = <img src={id} alt={`${title}, picture ${ids.indexOf(id) + 1} of ${ids.length}`} width={1080} height={720} loading={eager && i === 0 ? 'eager' : 'lazy'} fetchPriority={eager && i === 0 ? 'high' : 'auto'} decoding="async" className="h-full w-full object-cover" onError={() => setBad((b) => [...b, id])} />;
             return <a key={id} href={href} tabIndex={-1} aria-hidden={i !== at} className="h-full w-full flex-none snap-start" onClick={(e) => { if (e.metaKey || e.ctrlKey || !onOpen) return; e.preventDefault(); onOpen(e.currentTarget.querySelector('img')); }}>{img}</a>;
           })}
         </div>

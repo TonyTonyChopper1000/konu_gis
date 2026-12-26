@@ -20,7 +20,7 @@ export function keyFacts(l: ListingCard): string[] {
   const land = l.type === 'plot' || l.type === 'farmland';
   return [l.facing && `${l.facing} facing`, !land && l.floor !== null && l.totalFloors ? (l.floor === 0 ? `Ground of ${l.totalFloors} floors` : `Floor ${l.floor} of ${l.totalFloors}`) : null, l.approval && land ? `${l.approval} approved` : null, land ? null : possession(l), l.baths ? `${l.baths} baths` : null, l.gated ? 'Gated' : null].filter((x): x is string => !!x).slice(0, 3);
 }
-export const badges = (l: ListingCard) => [l.status === 'new' && 'New project', l.reraRegistered && 'RERA (demo)', l.gated && 'Gated'].filter((x): x is string => !!x).slice(0, 1);
+export const badges = (l: ListingCard) => [l.status === 'new' && 'New project', l.reraRegistered && 'RERA', l.gated && 'Gated'].filter((x): x is string => !!x).slice(0, 1);
 export const perSqft = (l: ListingCard) => (l.mode === 'buy' && l.sizeSqft ? Math.round(l.price / l.sizeSqft) : null);
 export const scoreWord = (v: number) => (v >= 8 ? 'Very good' : v >= 6.5 ? 'Good' : v >= 5 ? 'Fair' : 'Weak');
 export const scoreTone = (v: number) => (v >= 6.5 ? 'text-good' : v >= 5 ? 'text-mid' : 'text-low');
