@@ -1,18 +1,33 @@
 # KONU property search
 
-A map-first property search for Hyderabad. The list, the count, the filters and the pins always describe the same
-homes: the ones on the map right now.
+A map-first property search for Hyderabad. It opens on **real projects** with what the official records say about them.
+The list, the count and the pins always describe the same places: the ones on the map right now.
 
 | Address | What it is |
 | --- | --- |
-| `/search` | Map, list, filters, Ask panel, compare. The whole search lives in the address bar |
+| `/search` | Real projects on the map, found by place, name or RERA number. `?mode=buy` and `?mode=rent` show homes |
 | `/property/<id>` | One home: pictures, cost, scores with their sources, 3D scene with the real sun |
-| `/project/<id>` | A real Hyderabad project, for information only: facts, source, site layout, sun and shade |
+| `/project/<id>` | A real project, for information only: facts, legal record, survey parcels, papers to check, site layout. `<id>` is a name or a RERA number |
+| `/sources` | Where every record comes from, when it was read, what is missing and how to check it |
 | `/homes/<area>` | A server-rendered page for each locality |
 | `/parcels` | The survey parcel explorer, unchanged. Its notes are further down |
 
 **The 200 homes are fictional** and say "Demo data" wherever they appear. The projects are real; every fact has a source
 and a date, and none is offered for sale.
+
+## The real records
+
+| Source | File | Made by |
+| --- | --- | --- |
+| TG RERA public project map, 1,055 registered projects | `data/rera.json` | `python3 scripts/build-rera.py <map.json> <date read>` (needs `pyarrow`) |
+| My Home Constructions project pages, 17 projects | `data/projects.json` | `node scripts/build-projects.mjs` |
+| Bhu Naksha parcels from TGRAC | `public/data/parcels` | see "Rebuilding the data" below |
+
+`map.json` is the project list the public RERA map page loads. To refresh, save it again, run the script with the new
+date, run the tests and deploy.
+
+Bhu Bharati (owners, pahani), encumbrance certificates, the prohibited list, RERA certificates and court cases are **not**
+in the app. Those sites refuse automatic requests or ask a person to read a picture. Each project page gives the steps.
 
 ## Run it
 
@@ -26,11 +41,17 @@ npm run build && npm run e2e
 ```
 
 With no settings the app runs on a database inside the server process (PGlite with PostGIS). That copy forgets enquiries
-when the server restarts, so set `DATABASE_URL` before real use.
+when the server restarts, so connect a database before real use.
+
+**On Vercel:** open the project's Storage tab, create a Neon Postgres database in Singapore (the site's functions run
+there too, see `vercel.json`), connect it to the project, then redeploy. The build creates the tables and loads the real
+projects. Nothing else to run. Enquiries are never touched by later builds. If previews share the production database,
+their builds refresh the same project table, so give previews their own Neon branch.
 
 | Setting | Use |
 | --- | --- |
-| `DATABASE_URL` | Supabase or any Postgres with PostGIS. Run `npm run db:setup` once |
+| `DATABASE_URL` | Neon, Supabase or any Postgres with PostGIS. `npm run build` sets it up; `npm run db:setup` does it by hand |
+| `DATABASE_URL_UNPOOLED` | Optional direct connection for creating tables. Neon adds it |
 | `NEXT_PUBLIC_SITE_URL` | Public address, for links and the sitemap |
 | `KONU_LEAD_WEBHOOK_URL`, `KONU_LEAD_WEBHOOK_SECRET` | Where enquiries are sent, and the key that signs them |
 | `IP_HASH_SALT` | Random text used to hash addresses for the enquiry limit |

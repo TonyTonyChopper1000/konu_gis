@@ -1,11 +1,12 @@
 import * as ask from '@/server/ask';
 import * as enquiries from '@/server/enquiries';
 import * as listings from '@/server/listings';
+import * as projects from '@/server/projects';
 import * as search from '@/server/search';
 
 // One route for the whole API, so it deploys as one server function. Small hosting plans limit how many there can be.
 type Handler = (request: Request) => Promise<Response> | Response;
-const GETS: Record<string, Handler> = { search: search.GET, listings: listings.GET }, POSTS: Record<string, Handler> = { ask: ask.POST, enquiries: enquiries.POST };
+const GETS: Record<string, Handler> = { search: search.GET, listings: listings.GET, projects: projects.GET }, POSTS: Record<string, Handler> = { ask: ask.POST, enquiries: enquiries.POST };
 type Context = { params: Promise<{ name: string }> };
 async function run(table: Record<string, Handler>, other: Record<string, Handler>, request: Request, { params }: Context) {
   const { name } = await params;

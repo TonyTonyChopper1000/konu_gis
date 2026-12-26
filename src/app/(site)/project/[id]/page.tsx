@@ -1,14 +1,21 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { ProjectView } from '@/components/property/ProjectView';
 import { PageHead } from '@/components/ui/PageHead';
 import { projects } from '@/lib/data-files';
+import { db } from '@/lib/db/client';
+import { getRecord } from '@/lib/db/projects';
+import { placeOf } from '@/lib/register';
 import { siteUrl } from '@/lib/site';
 
-const one = (id: string) => projects.find((p) => p.id === id);
-export async function generateMetadata({ params }: PageProps<'/project/[id]'>): Promise<Metadata> { const p = one((await params).id); return p ? { title: `${p.name}, ${p.locality}: site plan and facts`, description: `${p.builder}. ${p.facts.slice(0, 4).map((f) => `${f.label}: ${f.value}`).join('. ')}. For information only.`, alternates: { canonical: `/project/${p.id}` } } : { title: 'Project not found' }; }
+const one = cache(async (id: string) => (/^[A-Za-z0-9-]{1,60}$/.test(id) ? getRecord(await db(), id) : null));
+export async function generateMetadata({ params }: PageProps<'/project/[id]'>): Promise<Metadata> {
+  const r = await one((await params).id); if (!r) return { title: 'Project not found' };
+  return { title: `${r.name}, ${placeOf(r)}: legal record and facts`, description: [r.builder ?? 'Registered with TG RERA', r.rera && `RERA ${r.rera.number}`, r.survey && `Survey ${r.survey.text}`].filter(Boolean).join('. ').slice(0, 200) + '. For information only.', alternates: { canonical: `/project/${r.id}` } };
+}
 export default async function Page({ params, searchParams }: PageProps<'/project/[id]'>) {
-  const p = one((await params).id); if (!p) notFound(); const q = await searchParams;
-  const data = { '@context': 'https://schema.org', '@type': 'ApartmentComplex', name: p.name, url: `${siteUrl}/project/${p.id}`, address: { '@type': 'PostalAddress', addressLocality: p.locality, addressRegion: 'Telangana', addressCountry: 'IN' }, geo: { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lng } };
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} /><PageHead /><main><ProjectView p={p} scene={typeof q.scene === 'string' ? q.scene : null} /></main></>;
+  const r = await one((await params).id); if (!r) notFound(); const q = await searchParams;
+  const data = { '@context': 'https://schema.org', '@type': 'ApartmentComplex', name: r.name, url: `${siteUrl}/project/${r.id}`, address: { '@type': 'PostalAddress', addressLocality: r.locality ?? r.village ?? r.mandal, addressRegion: 'Telangana', addressCountry: 'IN' }, ...(r.lat !== null ? { geo: { '@type': 'GeoCoordinates', latitude: r.lat, longitude: r.lng } } : {}) };
+  return <>{r.builder ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} /> : null}<PageHead /><main><ProjectView r={r} p={projects.find((p) => p.id === r.id) ?? null} scene={typeof q.scene === 'string' ? q.scene : null} /></main></>;
 }

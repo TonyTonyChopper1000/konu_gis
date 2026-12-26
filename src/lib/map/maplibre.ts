@@ -88,7 +88,7 @@ export class MapLibreProvider implements MapProvider {
   }
   setBasemap(name: Basemap) { this.satellite = name === 'satellite'; if (this.map.getLayer('imagery')) this.map.setLayoutProperty('imagery', 'visibility', this.satellite ? 'visible' : 'none'); for (const l of this.base) if (this.map.getLayer(l.id)) this.map.setLayoutProperty(l.id, 'visibility', this.satellite ? 'none' : (l.visibility as 'visible')); this.set3d(this.is3d); }
   set3d(on: boolean) { this.is3d = on; if (this.map.getLayer('homes-3d')) this.map.setLayoutProperty('homes-3d', 'visibility', on && !this.satellite ? 'visible' : 'none'); }
-  setSun(azimuth: number, altitude: number) { const up = Math.max(0, altitude), low = 1 - Math.min(1, up / 30); this.map.setLight({ anchor: 'map', position: [1.5, azimuth, Math.min(88, 90 - up)], color: altitude <= 0 ? '#8fa3cf' : `rgb(255, ${Math.round(255 - low * 70)}, ${Math.round(250 - low * 130)})`, intensity: altitude <= 0 ? 0.15 : 0.42 }); }
+  setSun(azimuth: number, altitude: number) { const up = Math.max(0, altitude), low = 1 - Math.min(1, up / 30); this.map.setLight({ anchor: 'map', position: [1.5, azimuth, Math.min(88, 90 - up)], color: altitude <= 0 ? '#8fa3cf' : `rgb(${Math.round(255 - low * 26)}, ${Math.round(255 - low * 14)}, 255)`, intensity: altitude <= 0 ? 0.15 : 0.42 }); }
   setPoi(kind: PoiKind, on: boolean) {
     const id = `poi-${kind}`; if (!this.vector) return; if (!on) { for (const k of [id, `${id}-name`]) if (this.map.getLayer(k)) this.map.removeLayer(k); return; }
     if (this.map.getLayer(id)) return; const { classes, color, source } = POI[kind], filter = ['any', ['in', ['get', 'class'], ['literal', classes]], ['in', ['get', 'subclass'], ['literal', classes]]] as never;

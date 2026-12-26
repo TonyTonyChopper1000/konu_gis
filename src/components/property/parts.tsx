@@ -47,7 +47,7 @@ export function CostPanel({ price, cost }: { price: number; cost: CostConfig }) 
 }
 /** Where the home sits inside its locality. Drawn from the outline we hold, so it needs no map download. */
 export function MiniMap({ area, at, name }: { area: Area | null; at: [number, number]; name: string }) {
-  const href = `/search?at=${at[1].toFixed(5)},${at[0].toFixed(5)},15.50`;
+  const href = `/search?mode=buy&at=${at[1].toFixed(5)},${at[0].toFixed(5)},15.50`;
   const ring = area?.ring, [w, s, e, n] = boundsOf(ring ? [...ring, at] : [[at[0] - 0.01, at[1] - 0.01], [at[0] + 0.01, at[1] + 0.01]]), k = Math.cos((at[1] * Math.PI) / 180), W = (e - w) * k, H = n - s, m = Math.max(W, H) / 100, X = (x: number) => ((x - w) * k) / m, Y = (y: number) => (n - y) / m;
   return <a href={href} className="group block rounded-card bg-sunk p-3 hover:bg-line" aria-label={`Show ${name} on the map`}><svg viewBox={`-6 -6 ${W / m + 12} ${H / m + 12}`} className="mx-auto h-36 w-full" aria-hidden>{ring ? <path d={`${ring.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('')}Z`} fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.2" /> : null}<g transform={`translate(${X(at[0])} ${Y(at[1])})`}><path d="M-7-19h14v14H1.500L0-2l-1.500-3H-7z" fill="var(--brand)" /><path d="M-3-6v-9h6v9z" fill="#fff" /></g></svg><span className="link mt-1 block text-center text-sm">Show on the map</span></a>;
 }

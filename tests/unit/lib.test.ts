@@ -25,6 +25,11 @@ describe('the URL', () => {
     expect(s.view).toEqual({ lat: 17.4, lng: 78.33, zoom: 13.5 });
     expect(parseSearch(new URLSearchParams(searchToQuery(s)))).toEqual(s);
   });
+  it('opens on real projects, and treats an old link with a home filter as homes', () => {
+    expect(parseSearch(new URLSearchParams('')).show).toBe('projects'); expect(parseSearch(new URLSearchParams('bhk=3')).show).toBe('homes'); expect(parseSearch(new URLSearchParams('area=kokapet')).show).toBe('projects');
+    const s = parseSearch(new URLSearchParams('find=godrej&has=plan,bad')); expect(s.has).toEqual(['plan']); expect(searchToQuery(s)).toBe('find=godrej&has=plan');
+    expect(searchToQuery({ ...s, show: 'homes' })).toBe('mode=buy');
+  });
   it('drops only the broken filter from a damaged link', () => {
     const s = parseSearch(new URLSearchParams('type=castle&bhk=3&layout=cube&at=1,2'));
     expect(s.filters).toEqual({ mode: 'buy', bhk: [3] });
