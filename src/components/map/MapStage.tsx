@@ -46,7 +46,7 @@ export function MapStage(p: Props) {
     let live = true, m: MapProvider | null = null; const slow = setTimeout(() => setSlow(true), 6000);
     void import('@/lib/map/maplibre').then(async ({ MapLibreProvider }) => {
       if (!live || !el.current) return; m = new MapLibreProvider(); const mine = m; mine.on('fail', () => cb.current.onFail());
-      await mine.mount(el.current, first.current, { dark: p.dark, label: 'Map of projects and homes. Use the arrow keys to move and plus or minus to zoom.' }); if (!live) return;
+      await mine.mount(el.current, first.current, { dark: p.dark, label: 'Map of property projects. Use the arrow keys to move and plus or minus to zoom.' }); if (!live) return;
       setMap(mine); setSlow(false); cb.current.onReady(mine);
     }).catch((e) => { console.error(e); if (live) cb.current.onFail(); }).finally(() => clearTimeout(slow));
     return () => { live = false; clearTimeout(slow); m?.destroy(); setMap(null); };

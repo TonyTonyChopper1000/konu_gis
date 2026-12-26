@@ -8,8 +8,8 @@ import { Providers } from '@/components/ui/Providers';
 import { siteUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl), title: { default: 'KONU: find a home on the map in Hyderabad', template: '%s | KONU' },
-  description: 'Search flats, villas, plots and land across Hyderabad on a map. The list, the count and the filters always match what you can see.', icons: { icon: '/icon.svg' },
+  metadataBase: new URL(siteUrl), title: { default: 'KONU: Hyderabad property on the map, with its records', template: '%s | KONU' },
+  description: 'Search Hyderabad property projects on a map, with their RERA numbers, survey numbers and what the public records say.', icons: { icon: '/icon.svg' },
 };
 export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#0d1826' }], viewportFit: 'cover' };
 // Sets the theme before the first paint, so a dark page never flashes white.

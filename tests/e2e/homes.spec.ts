@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const ready = async (page: Page) => { await expect(page.getByTestId('map')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); await expect(page.locator('.pill').first()).toBeVisible(); await page.waitForTimeout(700); };
 const count = async (page: Page) => Number((await page.getByTestId('count').innerText()).match(/[\d,]+/)![0].replaceAll(',', ''));
 
+/* Homes for sale and rent. The site has none yet, so these use the made-up homes in tests/fixtures. */
 test('the count, the list and the pins agree, and follow the map', async ({ page }) => {
   await page.goto('/search?mode=buy'); await ready(page);
   const agree = async () => { const [res] = await Promise.all([page.waitForResponse((r) => r.url().includes('/api/search')), page.getByRole('button', { name: 'Zoom in' }).click()]); const j = await res.json(); await expect.poll(() => count(page)).toBe(j.total); return j; };
@@ -47,10 +48,6 @@ test('layouts, table sorting and compare', async ({ page }) => {
   const d = page.getByRole('dialog', { name: 'Compare homes' }); await expect(d.getByRole('row')).not.toHaveCount(1); const n = await d.getByRole('row').count(); await d.getByRole('switch').click(); expect(await d.getByRole('row').count()).toBeLessThanOrEqual(n); await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('radio', { name: 'Table' }).click(); await expect(page).toHaveURL(/layout=table/); await page.getByRole('button', { name: 'Price', exact: true }).last().click(); await expect(page).toHaveURL(/sort=priceAsc/);
 });
-test('a survey pointer opens its record', async ({ page }) => {
-  await page.goto('/search?at=17.4085,78.3262,15.90'); await expect(page.getByText('Tap a survey number for its record')).toBeVisible({ timeout: 40_000 }); const m = (await page.getByTestId('map').boundingBox())!; await page.waitForTimeout(800); await page.mouse.click(m.x + m.width * 0.5, m.y + m.height * 0.62);
-  const p = page.getByTestId('parcel'); await expect(p).toBeVisible(); await expect(p).toContainText('Survey number'); await expect(p).toContainText('Coming soon');
-});
 test('search still works when the map service is down', async ({ page }) => {
   await page.route(/openfreemap/, (r) => r.abort()); await page.goto('/search?mode=buy'); await expect(page.getByText('The street map did not load')).toBeVisible(); await expect(page.locator('article').first()).toBeVisible();
 });
@@ -66,17 +63,26 @@ test('dragging from a price pin moves the map and does not open the home', async
 test('a blocked location says how to allow it and keeps the map where it is', async ({ page }) => {
   await page.goto('/search?mode=buy'); await ready(page); const n = await count(page); await page.getByRole('button', { name: /location|where I am|find me/i }).click(); await expect(page.getByText(/Location is blocked/)).toBeVisible(); expect(await count(page)).toBe(n);
 });
-
-/* ---- real projects, the default ---- */
-test('the search opens on real projects, and demo homes appear only when asked for', async ({ page }) => {
-  await page.goto('/search'); await expect(page.getByTestId('count')).toContainText('real projects'); await expect(page.getByTestId('projects').getByRole('link', { name: 'My Home Bhooja' })).toBeVisible(); await expect(page.locator('article')).toHaveCount(0); await expect(page.getByText('Demo data')).toHaveCount(0);
-  await page.getByRole('radio', { name: 'Buy' }).click(); await expect(page).toHaveURL(/mode=buy/); await expect(page.getByTestId('demo-note')).toContainText('made up'); await expect(page.locator('article').first()).toBeVisible();
-  await page.getByTestId('demo-note').getByRole('button').click(); await expect(page).not.toHaveURL(/mode=/); await expect(page.getByTestId('projects')).toBeVisible();
+test('a property link renders on the server and answers from its stored fields', async ({ page, request }) => {
+  const html = await (await request.get('/property/KN-00001')).text(); expect(html).toContain('application/ld+json'); expect(html).toContain('Demo data'); expect(html).toContain('noindex');
+  await page.goto('/property/KN-00001'); await page.getByRole('button', { name: 'Which way does it face?' }).click(); await expect(page.getByText('From: Facing')).toBeVisible();
 });
-test('a RERA number finds its project, even one without a pin', async ({ page }) => {
-  await page.goto('/search'); const box = page.getByRole('combobox', { name: /Search a place/ }); await box.fill('P02400002188'); await page.getByRole('option', { name: /14TH Residency/i }).click(); await expect(page).toHaveURL(/\/project\/P02400002188/); await expect(page.getByTestId('legal')).toContainText('P02400002188'); await expect(page.getByText('There is no pin for this project')).toBeVisible();
-  await page.goBack(); await expect(page.getByTestId('overlay')).toHaveCount(0); await box.fill('kokapet'); await page.getByRole('option', { name: /See all \d+ projects/ }).click(); await expect(page).toHaveURL(/find=kokapet/); await expect(page.getByTestId('count')).toContainText('found');
+test('an enquiry needs consent, then is stored', async ({ page }) => {
+  await page.goto('/property/KN-00002'); await page.getByRole('button', { name: 'Ask for a visit' }).click(); const f = page.getByTestId('enquiry'); await f.getByRole('button', { name: 'Ask for this visit' }).click(); await expect(f).toContainText('Tick the box'); await expect(f).toContainText('Pick a day');
+  await f.getByLabel('Name', { exact: true }).fill('Test Person'); await f.getByLabel('Mobile number').fill('98765 43210'); await f.getByRole('group', { name: 'Day' }).getByRole('button').first().click(); await f.getByRole('button', { name: '11:30' }).click(); await f.getByRole('checkbox').check();
+  // A form sent within 1.2 seconds is treated as a bot: it gets the normal reply and is not stored. Wait like a person, and check what was sent.
+  await page.waitForTimeout(1300); const [sent] = await Promise.all([page.waitForRequest((r) => r.url().includes('/api/enquiries') && r.method() === 'POST'), f.getByRole('button', { name: 'Ask for this visit' }).click()]);
+  expect(sent.postDataJSON().openedMs).toBeGreaterThanOrEqual(1200); await expect(page.getByText('Visit requested')).toBeVisible();
 });
-test('a register dot opens its card and then its legal record', async ({ page }) => {
-  await page.goto('/search?find=P02400009227'); await expect(page.getByTestId('map')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); await page.getByRole('button', { name: /^Show Godrej Madison Avenue/ }).click(); const card = page.getByTestId('record'); await expect(card).toContainText('P02400009227'); await card.getByRole('button', { name: 'Open the legal record' }).click(); await expect(page.getByTestId('overlay').getByTestId('legal')).toContainText('1 parcel found in Kokapet');
+test('the 3D scene follows the time and falls back to pictures', async ({ page }) => {
+  await page.goto('/property/KN-00001'); const s = page.getByTestId('scene'); await s.scrollIntoViewIfNeeded(); await s.getByRole('button', { name: /sun move/ }).click(); await expect(s).toHaveAttribute('data-ready', 'true', { timeout: 45_000 });
+  await s.getByRole('button', { name: 'Night' }).click(); await expect(s.getByTestId('sun')).toContainText('below the horizon'); await s.getByRole('button', { name: '3D quality' }).click(); await s.getByRole('button', { name: 'Use pictures instead' }).click(); await expect(s).toHaveAttribute('data-mode', 'pictures');
+});
+test('without WebGL the scene shows pictures and says why', async ({ page }) => {
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith('webgl') ? null : (g as (...x: unknown[]) => unknown).call(this, t, ...a); } as typeof g; });
+  await page.goto('/property/KN-00001'); const s = page.getByTestId('scene'); await s.getByRole('button', { name: /sun move/ }).click(); await expect(s).toContainText('cannot show the 3D scene');
+});
+test('homes sit beside the projects once there are some', async ({ page }) => {
+  await page.goto('/search'); await expect(page.getByTestId('projects')).toBeVisible(); await page.getByRole('radio', { name: 'Buy' }).click(); await expect(page).toHaveURL(/mode=buy/); await expect(page.locator('article').first()).toBeVisible();
+  await page.getByRole('radio', { name: 'Projects' }).click(); await expect(page).not.toHaveURL(/mode=/); await expect(page.getByTestId('projects')).toBeVisible();
 });

@@ -5,15 +5,16 @@ The list, the count and the pins always describe the same places: the ones on th
 
 | Address | What it is |
 | --- | --- |
-| `/search` | Real projects on the map, found by place, name or RERA number. `?mode=buy` and `?mode=rent` show homes |
-| `/property/<id>` | One home: pictures, cost, scores with their sources, 3D scene with the real sun |
+| `/search` | Real projects on the map, found by place, name or RERA number. Buy and Rent (`?mode=buy`, `?mode=rent`) appear once a home is listed |
+| `/property/<id>` | One home, once KONU lists some: pictures, cost, scores with their sources |
 | `/project/<id>` | A real project, for information only: facts, legal record, survey parcels, papers to check, site layout. `<id>` is a name or a RERA number |
 | `/sources` | Where every record comes from, when it was read, what is missing and how to check it |
-| `/homes/<area>` | A server-rendered page for each locality |
+| `/homes/<area>` | The projects in one locality |
 | `/parcels` | The survey parcel explorer, unchanged. Its notes are further down |
 
-**The 200 homes are fictional** and say "Demo data" wherever they appear. The projects are real; every fact has a source
-and a date, and none is offered for sale.
+**Everything shown is real.** Every fact about a project has a source and a date, and none is offered for sale. There are
+no homes for sale or rent yet, so Buy, Rent, Ask and Saved stay hidden until the `listings` table has a row.
+`tests/fixtures/homes.ts` makes homes up for the browser tests only; every build deletes rows marked `is_demo`.
 
 ## The real records
 
@@ -56,7 +57,6 @@ their builds refresh the same project table, so give previews their own Neon bra
 | `KONU_LEAD_WEBHOOK_URL`, `KONU_LEAD_WEBHOOK_SECRET` | Where enquiries are sent, and the key that signs them |
 | `IP_HASH_SALT` | Random text used to hash addresses for the enquiry limit |
 | `ANTHROPIC_API_KEY`, `ASK_MODEL` | Optional. With both, Ask uses that model; otherwise it uses built-in rules |
-| `DEMO_LISTINGS` | Number of demo homes, for load tests. Default 200 |
 
 The design rules, data rules and what is not finished are in [docs/property-search.md](docs/property-search.md).
 

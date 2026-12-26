@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+
+/* The site as people get it: real projects only. */
+test('the site opens on real projects and holds no made-up homes', async ({ page, request }) => {
+  await page.goto('/search'); await expect(page.getByTestId('count')).toContainText(/\d+ projects in this area/); await expect(page.getByTestId('projects').getByRole('link', { name: 'My Home Bhooja' })).toBeVisible();
+  for (const name of ['Buy', 'Rent']) await expect(page.getByRole('radio', { name })).toHaveCount(0); for (const name of ['Ask', /^Saved/]) await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+  await expect(page.locator('article')).toHaveCount(0); expect((await request.get('/property/KN-00001')).status()).toBe(404); expect((await (await request.get('/api/search?mode=buy&bounds=77,16,80,19&zoom=10')).json()).total).toBe(0);
+  for (const u of ['/search', '/homes/kokapet', '/sources', '/project/my-home-bhooja', '/sitemap.xml']) { const t = await (await request.get(u)).text(); expect(t, u).not.toMatch(/demo data|made up|fictional|KN-0/i); expect(t, u).not.toContain('₹'); }
+});
+test('an old link to homes leads to the projects in the same place', async ({ page }) => {
+  await page.goto('/search?mode=buy&bhk=3&area=kokapet'); await expect(page).toHaveURL(/\/search\?area=kokapet/); await expect(page).not.toHaveURL(/mode=|bhk=/); await expect(page.getByTestId('boundary')).toHaveText('Inside Kokapet'); await expect(page.getByTestId('projects').getByRole('listitem').first()).toBeVisible();
+});
+test('a locality page lists its projects with their RERA numbers', async ({ page }) => {
+  await page.goto('/homes/kokapet'); await expect(page.getByRole('heading', { name: 'Projects in Kokapet' })).toBeVisible(); await expect(page.getByTestId('projects')).toContainText('RERA P0'); await page.getByTestId('projects').getByRole('link').first().click(); await expect(page.getByTestId('project-page')).toBeVisible();
+});
+test('words that match nothing still give an answer', async ({ page }) => {
+  await page.goto('/search'); const box = page.getByRole('combobox', { name: /Search a place/ }); await box.fill('zzqqxx tower one'); await expect(page.getByRole('option', { name: /Look for/ })).toBeVisible(); await box.press('Enter'); await expect(page.getByTestId('empty')).toContainText('Nothing in the register matches');
+});
+test('phone: the list opens from the sheet and nothing runs off the side @phone', async ({ page }) => {
+  await page.goto('/search'); await expect(page.getByTestId('count')).toContainText('projects'); const grip = page.locator('[data-grip]'); await grip.focus(); await page.keyboard.press('ArrowUp'); await expect(page.locator('[data-stop]')).toHaveAttribute('data-stop', 'half'); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByTestId('projects').getByRole('link').first().click(); await expect(page.getByTestId('overlay').getByTestId('legal')).toBeVisible();
+});
+test('a survey pointer opens its record', async ({ page }) => {
+  await page.goto('/search?at=17.4085,78.3262,15.90'); await expect(page.getByText('Tap a survey number for its record')).toBeVisible({ timeout: 40_000 }); const m = (await page.getByTestId('map').boundingBox())!; await page.waitForTimeout(800); await page.mouse.click(m.x + m.width * 0.5, m.y + m.height * 0.62);
+  const p = page.getByTestId('parcel'); await expect(p).toBeVisible(); await expect(p).toContainText('Survey number'); await expect(p).toContainText('Coming soon');
+});
+test('a RERA number finds its project, even one without a pin', async ({ page }) => {
+  await page.goto('/search'); const box = page.getByRole('combobox', { name: /Search a place/ }); await box.fill('P02400002188'); await page.getByRole('option', { name: /14TH Residency/i }).click(); await expect(page).toHaveURL(/\/project\/P02400002188/); await expect(page.getByTestId('legal')).toContainText('P02400002188'); await expect(page.getByText('There is no pin for this project')).toBeVisible();
+  await page.goBack(); await expect(page.getByTestId('overlay')).toHaveCount(0); await box.fill('kokapet'); await page.getByRole('option', { name: /See all \d+ projects/ }).click(); await expect(page).toHaveURL(/find=kokapet/); await expect(page.getByTestId('count')).toContainText('found');
+});
+test('a register dot opens its card and then its legal record', async ({ page }) => {
+  await page.goto('/search?find=P02400009227'); await expect(page.getByTestId('map')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); await page.getByRole('button', { name: /^Show Godrej Madison Avenue/ }).click(); const card = page.getByTestId('record'); await expect(card).toContainText('P02400009227'); await card.getByRole('button', { name: 'Open the legal record' }).click(); await expect(page.getByTestId('overlay').getByTestId('legal')).toContainText('1 parcel found in Kokapet');
+});
+test('a real project shows its plan, facts and source, and no price', async ({ page }) => {
+  await page.goto('/project/my-home-vyoma'); await expect(page.getByRole('button', { name: /^Tower 5,/ })).toBeVisible(); await page.getByRole('button', { name: /^Tower 5,/ }).press('Enter'); await expect(page.getByRole('heading', { name: 'Tower 5' })).toBeVisible(); expect(await page.getByTestId('project-page').innerText()).not.toContain('₹'); await expect(page.getByText(/^Source:/).first()).toBeVisible();
+});
+test('unknown addresses are not found, and the parcel explorer still works', async ({ page, request }) => {
+  for (const u of ['/property/NOPE-1', '/project/nope', '/homes/nope']) expect((await request.get(u)).status()).toBe(404); expect((await request.get('/api/search?bounds=1,2')).status()).toBe(400); expect((await request.get('/api/nope')).status()).toBe(404); expect((await request.get('/api/ask')).status()).toBe(405);
+  await page.goto('/parcels'); await expect(page.getByRole('combobox').first()).toBeVisible();
+});
+test('a project page separates what is on record from what nobody has checked', async ({ page, request }) => {
+  await page.goto('/project/my-home-bhooja'); const legal = page.getByTestId('legal'); await expect(legal).toContainText('83/1'); await expect(legal.locator('[data-finding=none]').first()).toContainText('No number found'); await expect(legal.locator('[data-finding=differs]')).toContainText('do not line up');
+  const checks = page.getByTestId('checks'); await expect(checks.locator('details')).toHaveCount(8); await checks.getByText('Encumbrance certificate', { exact: true }).first().click(); await expect(checks.getByRole('link', { name: /Open Registration/ })).toHaveAttribute('href', 'https://registration.telangana.gov.in'); await expect(checks).toContainText('Survey 83/1');
+  const src = await (await request.get('/sources')).text(); expect(src).toContain('TG RERA public project map'); expect(src).toContain('has not listed any homes');
+});

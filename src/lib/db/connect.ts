@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { COST_CONFIG, seedListings } from '../seed';
+import { COST_CONFIG } from '../costs';
 import type { Area, Project } from '../types';
 import { buildRecords, placeOf, type ReraFile } from '../register';
 import { closeRing } from '../geo';
@@ -59,8 +59,8 @@ export async function loadProjects(db: Db) {
 
 const COLUMNS = ['id', 'is_demo', 'mode', 'type', 'title', 'description', 'status', 'price', 'bhk', 'baths', 'carpet_sqft', 'builtup_sqft', 'super_sqft', 'land_sqyd', 'size_sqft', 'facing', 'floor', 'total_floors', 'age_years', 'parking', 'furnishing', 'gated', 'rera_registered', 'approval', 'possession_date', 'address', 'locality', 'area_id', 'building_id', 'building_name', 'photos', 'score_schools', 'score_commute', 'score_sunlight', 'score_flood', 'score_walk', 'scores', 'price_history', 'listed_at'];
 
-/** Loads the demo areas, listings and cost assumptions. Safe to run twice. Never touches rows that are not demo rows. */
-export async function seed(db: Db, count = 200) {
+/** Loads the areas and the cost assumptions. Safe to run twice. */
+export async function loadBasics(db: Db) {
   const areas = JSON.parse(await file('data/areas.json')) as Area[];
   await db.query(
     `insert into areas (id, name, kind, mandal, source, geom)
@@ -68,7 +68,12 @@ export async function seed(db: Db, count = 200) {
      from jsonb_array_elements($1::text::jsonb) a on conflict (id) do nothing`,
     [JSON.stringify(areas.map((a) => ({ ...a, geom: { type: 'Polygon', coordinates: [closeRing(a.ring)] } })))],
   );
-  const rows = seedListings(areas, count);
+  const keys = Object.keys(COST_CONFIG);
+  await db.query(`insert into cost_config (${keys.join(',')}) values (${keys.map((_, i) => `$${i + 1}`).join(',')}) on conflict do nothing`, Object.values(COST_CONFIG));
+}
+
+/** Adds homes for sale or rent. An id that is already there is left as it is. */
+export async function loadListings(db: Db, rows: Record<string, unknown>[]) {
   for (let i = 0; i < rows.length; i += 2000) {
     await db.query(
       `insert into listings (${COLUMNS.join(',')}, geom)
@@ -76,17 +81,17 @@ export async function seed(db: Db, count = 200) {
        from jsonb_array_elements($1::text::jsonb) x, jsonb_populate_record(null::listings, x - 'lng' - 'lat') r
        on conflict (id) do nothing`, [JSON.stringify(rows.slice(i, i + 2000))]);
   }
-  const keys = Object.keys(COST_CONFIG);
-  await db.query(`insert into cost_config (${keys.join(',')}) values (${keys.map((_, i) => `$${i + 1}`).join(',')}) on conflict do nothing`, Object.values(COST_CONFIG));
   await db.exec('analyze listings');
 }
 
-export async function connect(options: { url?: string; count?: number } = {}): Promise<Db> {
+export async function connect(options: { url?: string } = {}): Promise<Db> {
   const url = options.url ?? process.env.DATABASE_URL;
   if (url) return remote(url);          // set up by `npm run build`, or by hand with `npm run db:setup`
   const db = await embedded();
   await migrate(db);
   await loadProjects(db);
-  await seed(db, options.count ?? Number(process.env.DEMO_LISTINGS ?? 200));
+  await loadBasics(db);
+  // Only the browser tests set this, to a file made by tests/fixtures/write.ts.
+  if (process.env.TEST_HOMES) await loadListings(db, JSON.parse(await readFile(/* turbopackIgnore: true */ process.env.TEST_HOMES, 'utf8')));
   return db;
 }

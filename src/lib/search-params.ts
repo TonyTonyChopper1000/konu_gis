@@ -36,7 +36,7 @@ export type Layout = keyof typeof LAYOUTS;
 export type Weights = Record<ScoreKey, number>;
 export const DEFAULT_WEIGHTS: Weights = { schools: 2, commute: 2, sunlight: 2, flood: 2, walk: 2 };
 
-/** What the search shows. Real projects come first; homes are demo data until KONU adds its own listings. */
+/** What the search shows. Real projects come first; homes are shown once KONU has listed some. */
 export type Show = 'projects' | 'homes';
 export const HAS = { plan: 'With a site plan', survey: 'Matched to the survey map', done: 'Completed' } as const;
 export type Has = keyof typeof HAS;

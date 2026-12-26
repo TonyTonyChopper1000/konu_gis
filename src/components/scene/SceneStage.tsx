@@ -6,7 +6,6 @@ import type { SiteLayout } from '@/lib/types';
 import { shortPrice, number } from '@/lib/format-inr';
 import type { SceneSpec } from '@/lib/scene/spec';
 import { clock, daylight, istNow, sunAt, sunHours } from '@/lib/scene/sun';
-import { stillUrl } from '@/lib/stills';
 import { Drop } from '../ui/Drop';
 import type { SceneStats, View } from './SceneCanvas';
 import type { Quality } from './world';
@@ -20,14 +19,6 @@ const nice = (d: string) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', m
 export interface SceneLink { view: View; minutes: number; day: string; unit: string }
 export function readSceneLink(text: string | null): SceneLink | null { const [v, m, d, u] = text?.split(',') ?? []; return v && v in VIEW && Number(m) >= 0 && Number(m) < 1440 && /^\d{4}-\d\d-\d\d$/.test(d ?? '') && u ? { view: v as View, minutes: Number(m), day: d!, unit: u } : null; }
 const canRun3d = () => { try { const g = document.createElement('canvas').getContext('webgl2'); const ok = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok; } catch { return false; } };
-
-/** Four pictures of the same model across the day, for devices that cannot run 3D. */
-function pictures(spec: SceneSpec): { at: number; src: string }[] {
-  if (spec.kind === 'plot') return [{ at: 720, src: stillUrl('plot-2') }, { at: 1110, src: stillUrl('plot-3') }];
-  if (spec.kind === 'farm') return [{ at: 720, src: stillUrl('farm-2') }, { at: 1110, src: stillUrl('farm-3') }];
-  if (spec.kind === 'office') return [{ at: 720, src: stillUrl('office-1') }, { at: 1260, src: stillUrl('office-3') }];
-  const k = spec.kind === 'villa' ? 'villa' : 'tower'; return [[420, '07'], [720, '12'], [1095, '18'], [1260, '21']].map(([at, h]) => ({ at: at as number, src: stillUrl(`scene-${k}-${h}`) }));
-}
 
 interface Props { spec: SceneSpec; layout?: SiteLayout | null; pathRef?: { current: number | null }; link?: SceneLink | null; autoOpen?: boolean; onOpen?: (open: boolean) => void; onEnquire?: () => void; linkPath: string; tall?: boolean }
 export function SceneStage({ spec, layout, pathRef, link, autoOpen, onOpen, onEnquire, linkPath, tall }: Props) {
@@ -51,11 +42,10 @@ export function SceneStage({ spec, layout, pathRef, link, autoOpen, onOpen, onEn
   const time = (m: number) => { setPlaying(false); setMinutes(m); }, go = (v: View) => { if (pathRef) pathRef.current = null; setBefore(null); setView(v); };
   const views: View[] = ['aerial', 'street', 'walk', 'balcony', ...(spec.pools.length ? ['garden' as const] : [])], when = `${nice(day)}, ${clock(minutes)}`;
   const sky = (() => { const p = (m: number) => `${((m / 1439) * 100).toFixed(1)}%`; const { sunrise: a, sunset: b } = light; return `linear-gradient(90deg,#17203a 0,#17203a ${p(a - 50)},#c9c3ea ${p(a)},#8fc4e6 ${p(a + 80)},#8fc4e6 ${p(b - 80)},#c9c3ea ${p(b)},#17203a ${p(b + 50)},#17203a 100%)`; })();
-  const pics = pictures(spec), pic = pics.reduce((x, y) => (Math.abs(y.at - minutes) < Math.abs(x.at - minutes) ? y : x));
   useEffect(() => { if (!told) return; const t = setTimeout(() => setTold(''), 2200); return () => clearTimeout(t); }, [told]);
 
   const still: ReactNode = layout ? <div className="absolute inset-0 bg-sunk p-3"><SitePlan layout={layout} sun={sun} name={spec.title} selected={mode === 'pictures' ? unit : undefined} onSelect={mode === 'pictures' ? (id) => { setUnit(id); setCard(true); } : undefined} /></div>
-    : <>{(mode === 'pictures' ? pics : [pics.find((x) => x.at === 720)!]).map((x) => <img key={x.src} src={x.src} alt={x === pic || mode !== 'pictures' ? `${spec.title}, 3D picture at ${clock(x.at)}` : ''} loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${mode === 'pictures' && x !== pic ? 'opacity-0' : ''}`} />)}</>;
+    : <div className="absolute inset-0 bg-sunk" />;
   return (
     <section aria-label="3D scene" data-testid="scene" data-mode={mode} data-ready={ready}>
       <div ref={box} className={`relative overflow-hidden rounded-card bg-sunk ${tall ? 'h-[min(74dvh,820px)] min-h-[420px]' : 'aspect-[16/10] min-h-[360px] w-full'}`} onPointerDown={() => { if (pathRef) pathRef.current = null; }}>
@@ -75,7 +65,7 @@ export function SceneStage({ spec, layout, pathRef, link, autoOpen, onOpen, onEn
       </div>
       {mode !== 'still' ? (
         <div className="mt-3 grid gap-2">
-          {mode === 'pictures' ? <p className="text-sm" role="status">{why ?? 'Showing pictures.'} {layout ? 'The plan shows where shadows fall at the chosen time.' : 'These pictures show the same model at set times of day.'} <button type="button" className="link" onClick={open}>Try 3D</button></p> : null}
+          {mode === 'pictures' ? <p className="text-sm" role="status">{why ?? 'Showing pictures.'} {layout ? 'The plan shows where shadows fall at the chosen time.' : 'There is no picture of this model.'} <button type="button" className="link" onClick={open}>Try 3D</button></p> : null}
           <div className="flex items-center gap-3"><button type="button" className="icon-btn border border-line-2 bg-card" aria-label={playing ? 'Pause the day' : 'Play the whole day'} title={playing ? 'Pause' : 'Play the day'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}</button>
             <input type="range" className="day flex-1" style={{ '--sky': sky } as React.CSSProperties} min={0} max={1439} step={5} value={Math.round(minutes)} aria-label="Time of day" aria-valuetext={clock(minutes)} onChange={(e) => time(Number(e.target.value))} /><output className="display w-14 text-right text-xl" data-testid="clock">{clock(minutes)}</output></div>
           <div className="scroll-x flex gap-2 pb-1">{[...PRESETS.slice(0, 2), { label: 'Golden hour', at: Math.round((light.sunset - 25) / 5) * 5 }, ...PRESETS.slice(2)].map((p) => <button key={p.label} type="button" className="chip flex-none" aria-pressed={Math.abs(minutes - p.at) < 3} onClick={() => time(p.at)}>{p.label}</button>)}<span className="w-2 flex-none" />{[{ label: '21 June', d: `${year}-06-21` }, { label: '21 December', d: `${year}-12-21` }].map((x) => <button key={x.label} type="button" className="chip flex-none" aria-pressed={day === x.d} onClick={() => setDay(x.d)}>{x.label}</button>)}<button type="button" className="chip flex-none" onClick={() => { const n = istNow(); setDay(n.day); time(n.minutes); }}>Now</button></div>

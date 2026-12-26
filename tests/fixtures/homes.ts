@@ -1,11 +1,10 @@
-import type { Area, LngLat, Score, ScoreKey } from './types';
-import { SCORE_KEYS } from './types';
-import { boundsOf, inRing } from './geo';
-import { seeded, type Random } from './random';
-import { STILLS, stillGroup } from './stills';
-import { FACINGS } from './search-params';
+import type { Area, LngLat, Score, ScoreKey } from '@/lib/types';
+import { SCORE_KEYS } from '@/lib/types';
+import { boundsOf, inRing } from '@/lib/geo';
+import { seeded, type Random } from '@/lib/random';
+import { FACINGS } from '@/lib/search-params';
 
-/** Fictional listings. Every row is flagged is_demo and shown with a "Demo data" label. */
+/** Made-up homes for the tests only. The site never loads them. Each is flagged is_demo and shown with a "Demo data" label. */
 export type SeedRow = Record<string, unknown> & { id: string; lng: number; lat: number };
 
 // Rough rupees per sq ft, only so demo prices look plausible next to each other. Not market data.
@@ -69,7 +68,7 @@ export function seedListings(areas: Area[], count = 200, now = Date.UTC(2026, 11
     const score = (k: ScoreKey) => scores.find((s) => s.key === k)!.value;
     const home = b?.name ?? `${r.pick(FIRST)} ${land ? r.pick(['Meadows', 'Fields', 'Acres', 'Layout']) : r.pick(LAST)}`;
     const title = { flat: `${bhk} BHK flat in ${home}`, villa: `${bhk} BHK villa in ${home}`, house: `${bhk} BHK house, ${area.name}`, plot: `${landSqyd} sq yd plot in ${home}`, farmland: `Farmland near ${area.name}`, commercial: `Office space in ${home}` }[type];
-    const stills = STILLS[stillGroup(type)];
+    const stills = ['/icon.svg?1', '/icon.svg?2', '/icon.svg?3', '/icon.svg?4', '/icon.svg?5'];
     const start = r.int(0, stills.length - 1);
     const photos = r.chance(0.05) ? [] : Array.from({ length: Math.min(stills.length, r.int(3, 5)) }, (_, k) => stills[(start + k) % stills.length]!);
     const history = mode === 'buy' && r.chance(0.45)
@@ -92,8 +91,3 @@ export function seedListings(areas: Area[], count = 200, now = Date.UTC(2026, 11
   }
   return rows;
 }
-export const COST_CONFIG = {
-  effective_date: '2026-01-01', interest_rate: 8.5, loan_years: 20, down_payment_pct: 20, stamp_duty_pct: 4, transfer_duty_pct: 1.5, registration_pct: 0.5,
-  source_name: 'Duty rates for flats inside GHMC, from a published guide. The interest rate is an assumption. Confirm both before paying.',
-  source_url: 'https://www.brigadegroup.com/blog/residential/stamp-duty-and-registration-charges-in-hyderabad-telangana',
-};

@@ -152,7 +152,8 @@ export async function inArea(db: Db, areaId: string, limit = 24): Promise<{ tota
   const items = (await db.query<Raw>(`select ${CARD} from ${withOverall()} where area_id = $1 order by overall desc nulls last, id limit ${limit}`, [areaId])).map((x) => toCard<ListingCard>(x));
   return { total: n?.total ?? 0, items };
 }
-export const listingIds = async (db: Db) => (await db.query<{ id: string }>('select id from listings order by id limit 45000')).map((x) => x.id);
+/** Buy, Rent and everything about homes stay hidden until there is one. */
+export const hasHomes = async (db: Db) => (await db.query<{ yes: boolean }>('select exists (select 1 from listings) as yes'))[0]!.yes;
 
 export async function costConfig(db: Db): Promise<CostConfig> {
   const [r] = await db.query<Raw>(`select to_char(effective_date, 'YYYY-MM-DD') as effective_date, interest_rate::float8, loan_years, down_payment_pct::float8, stamp_duty_pct::float8, transfer_duty_pct::float8, registration_pct::float8, source_name, source_url

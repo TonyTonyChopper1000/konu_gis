@@ -13,8 +13,8 @@
 ## Rules the data follows
 
 - A score has a value, a method, a source and a date, or it says "Not enough data yet".
-- No invented reviews, view counts, urgency or RERA numbers. Demo homes are flagged in the database and on screen.
-- Real projects come first. Homes appear only under Buy or Rent, under a note that they are made up.
+- No invented reviews, view counts, urgency or RERA numbers. No made-up homes either: they exist only in `tests/fixtures`.
+- Real projects come first. Buy, Rent, Ask and Saved appear only when a real home is listed.
 - A legal fact is "on government record", "stated by the builder", "does not match" or "not found". We never call a project
   clear or safe, and the eight checks nobody has done say "not checked".
 - A pin needs proof: the filed survey number found in the filed village, or a filed point inside the filed mandal.
@@ -38,7 +38,6 @@
 | RERA register, matched to survey parcels | `data/rera.json`, made by `scripts/build-rera.py` |
 | One record per project from both files | `src/lib/register.ts`, table `projects` |
 | Legal rows and the eight checks | `src/lib/legal.ts`, `src/components/property/LegalRecord.tsx` |
-| Listing pictures, photographed from the 3D scene | `scripts/render-stills.mjs` |
 | Speed and 3D measurements | `scripts/measure.mjs` |
 
 Project layouts were traced by hand from the builder's published plans. Positions are close, not surveyed.
