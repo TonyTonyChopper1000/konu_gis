@@ -83,3 +83,8 @@ test('without WebGL the 3D view shows the plan and says why', async ({ page }) =
   await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return k.startsWith('webgl') ? null : (get as (...x: unknown[]) => unknown).call(this, k, ...a); } as typeof get; });
   await page.goto('/project/my-home-akrida'); const s = page.getByTestId('scene'); await s.getByRole('button', { name: 'Open the site in 3D' }).click(); await expect(s).toContainText('cannot show the 3D scene');
 });
+test('on a phone the ask button stays in reach, and long lists open on request', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/project/my-home-akrida'); const near = page.locator('#nearby-s'); await expect(near).not.toContainText('AIG Hospitals'); await near.getByRole('button', { name: 'Show all 17 places' }).click(); await expect(near).toContainText('AIG Hospitals');
+  await page.locator('#legal').scrollIntoViewIfNeeded(); await page.locator('#legal').evaluate((x) => x.scrollIntoView()); await expect(page.locator('[data-section=legal]')).toHaveAttribute('aria-current', 'location'); await expect(page.locator('[data-section=legal]')).toBeInViewport();
+  const bar = page.getByTestId('ask-bar'); await expect(bar).toBeInViewport(); await expect(bar).toContainText('₹1.16 Cr to ₹1.88 Cr'); await bar.getByRole('button', { name: 'Ask KONU about it' }).click(); await expect(page.getByTestId('pack')).toBeVisible();
+});
