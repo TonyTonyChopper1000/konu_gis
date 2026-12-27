@@ -46,7 +46,7 @@ export async function migrate(db: Db) {
 
 /** Loads the real projects from data/. Rows are refreshed from the files, so correcting a file and deploying corrects the site. */
 export async function loadProjects(db: Db) {
-  const records = buildRecords(JSON.parse(await file('data/projects.json')) as Project[], JSON.parse(await file('data/rera.json')) as ReraFile, { asking: JSON.parse(await file('data/asking.json')) as Extras['asking'], details: JSON.parse(await file('data/project-details.json')) as Extras['details'] });
+  const records = buildRecords(JSON.parse(await file('data/projects.json')) as Project[], JSON.parse(await file('data/rera.json')) as ReraFile, { asking: JSON.parse(await file('data/asking.json')) as Extras['asking'], details: JSON.parse(await file('data/project-details.json')) as Extras['details'], near: JSON.parse(await file('data/nearby.json')) as Extras['near'], more: JSON.parse(await file('data/project-more.json')) as Extras['more'] });
   for (let i = 0; i < records.length; i += 400) {
     const rows = records.slice(i, i + 400).map((r) => ({ id: r.id, record: r, search: [r.name, r.builder, placeOf(r), r.village, r.mandal, r.rera?.number, r.survey?.text].filter(Boolean).join(' ').toLowerCase() }));
     await db.query(

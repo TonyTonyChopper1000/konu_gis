@@ -4,7 +4,6 @@ import { X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { MapProvider } from '@/lib/map/provider';
 import { placeOf } from '@/lib/register';
-import { projectScene } from '@/lib/scene/spec';
 import type { LngLat, ListingCard, Project, ProjectRecord } from '@/lib/types';
 import { homeName, mainArea, monthOf, overall, priceText } from '@/lib/listing-text';
 import type { Weights } from '@/lib/search-params';
@@ -79,11 +78,11 @@ export function RecordInfo({ r }: { r: ProjectRecord }) {
       <p className="mt-3 text-[13px] text-ink-2">{HOW[r.position]}</p><button type="button" className="btn btn-main mt-3 w-full" onClick={() => openOverlay({ kind: 'project', id: r.id })}>Open the legal record</button></div>
   );
 }
-export function ProjectInfo({ p, onFly }: { p: Project; onFly: () => void }) {
+export function ProjectInfo({ p }: { p: Project }) {
   return (
     <div className="p-4" data-testid="project"><p className="text-sm text-ink-2">Real project, for information</p><h3 className="pr-10 text-2xl">{p.name}</h3><p className="text-sm">{p.builder}, {p.locality}</p>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 text-sm">{[{ label: 'Status', value: p.status }, { label: 'TG RERA number', value: p.legal.rera ?? 'Not published' }, ...p.facts].slice(0, 6).map((f) => <div key={f.label}><dt className="text-ink-2">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>)}</dl>
-      <div className="mt-3 grid gap-2">{projectScene(p) ? <button type="button" className="btn btn-main" onClick={onFly}>Fly into the site</button> : null}<button type="button" className="btn" onClick={() => openOverlay({ kind: 'project', id: p.id })}>Legal record and facts</button></div>
+      <button type="button" className="btn btn-main mt-3 w-full" onClick={() => openOverlay({ kind: 'project', id: p.id })}>Pictures, prices and records</button>
       <p className="mt-3 text-xs text-ink-2">Not listed for sale by KONU. Source: <a className="underline" href={p.source.url} target="_blank" rel="noreferrer">{p.source.name}</a>, checked {monthOf(p.checked)}.</p></div>
   );
 }

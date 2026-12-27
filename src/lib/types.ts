@@ -91,7 +91,18 @@ export interface SurveyParcel { gisId: string; survey: string; village: string; 
 /** Asking prices read on a property portal, in rupees. perSqft is null when the page contradicts itself. */
 export interface AskingRead { low: number; high: number; perSqft: number | null; updated: string; source: SourceRef }
 export interface Asking extends AskingRead { possession: string | null; homes: { type: string; sqft: number; price: number }[]; also: AskingRead[] }
-export interface ProjectDetails { checked: string; amenities: string[]; travel: [place: string, minutes: number][] }
+export type Near = [place: string, km: number][];
+export interface ProjectDetails {
+  checked: string; amenities: string[]; travel: [place: string, minutes: number][];
+  /** From OpenStreetMap, straight-line distances. */
+  near?: { checked: string; schools: Near; hospitals: Near; shops: Near; stations: Near };
+  /** Facts from the builder's page, in our words. */
+  clubhouse?: string; largest?: string; specs?: [part: string, what: string][]; progress?: { date: string; lines: [where: string, what: string][] };
+  /** Reported by a third party, not read from RERA by us. */
+  dates?: { source: SourceRef; rows: [day: string, what: string][] };
+  /** The builder's own video. It loads from YouTube only when someone plays it. */
+  video?: { id: string; title: string; by: string };
+}
 /** Everything on record for one real project. */
 export interface ProjectRecord {
   id: string; name: string; builder: string | null; locality: string | null; village: string | null; mandal: string | null; district: string | null; pin: string | null;

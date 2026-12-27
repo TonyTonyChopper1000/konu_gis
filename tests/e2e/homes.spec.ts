@@ -74,14 +74,6 @@ test('an enquiry needs consent, then is stored', async ({ page }) => {
   await page.waitForTimeout(1300); const [sent] = await Promise.all([page.waitForRequest((r) => r.url().includes('/api/enquiries') && r.method() === 'POST'), f.getByRole('button', { name: 'Ask for this visit' }).click()]);
   expect(sent.postDataJSON().openedMs).toBeGreaterThanOrEqual(1200); await expect(page.getByText('Visit requested')).toBeVisible();
 });
-test('the 3D scene follows the time and falls back to pictures', async ({ page }) => {
-  await page.goto('/property/KN-00001'); const s = page.getByTestId('scene'); await s.scrollIntoViewIfNeeded(); await s.getByRole('button', { name: /sun move/ }).click(); await expect(s).toHaveAttribute('data-ready', 'true', { timeout: 45_000 });
-  await s.getByRole('button', { name: 'Night' }).click(); await expect(s.getByTestId('sun')).toContainText('below the horizon'); await s.getByRole('button', { name: '3D quality' }).click(); await s.getByRole('button', { name: 'Use pictures instead' }).click(); await expect(s).toHaveAttribute('data-mode', 'pictures');
-});
-test('without WebGL the scene shows pictures and says why', async ({ page }) => {
-  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith('webgl') ? null : (g as (...x: unknown[]) => unknown).call(this, t, ...a); } as typeof g; });
-  await page.goto('/property/KN-00001'); const s = page.getByTestId('scene'); await s.getByRole('button', { name: /sun move/ }).click(); await expect(s).toContainText('cannot show the 3D scene');
-});
 test('homes sit beside the projects once there are some', async ({ page }) => {
   await page.goto('/search'); await expect(page.getByTestId('projects')).toBeVisible(); await page.getByRole('radio', { name: 'Buy' }).click(); await expect(page).toHaveURL(/mode=buy/); await expect(page.locator('article').first()).toBeVisible();
   await page.getByRole('radio', { name: 'Projects' }).click(); await expect(page).not.toHaveURL(/mode=/); await expect(page.getByTestId('projects')).toBeVisible();

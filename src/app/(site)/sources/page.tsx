@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ExternalLink } from 'lucide-react';
 import asking from '@data/asking.json';
+import near from '@data/nearby.json';
 import rera from '@data/rera.json';
 import { PageHead } from '@/components/ui/PageHead';
 import { projects } from '@/lib/data-files';
@@ -21,6 +22,8 @@ export default function Page() {
     { name: 'Bhu Naksha parcel map, from TGRAC', url: '', id: 'survey-map', date: MAP_DATE, gives: '38,23,192 survey parcels in 10,852 villages, with their outlines and survey numbers.', limits: 'It shows shapes and numbers, not owners. It has no sub-divisions such as 83/1, some villages such as Tellapur have no numbered parcels, and it can sit some metres off. It is not a legal boundary.' },
     { name: 'My Home Constructions project pages', url: 'https://www.myhomeconstructions.com', date: projects[0]!.checked, gives: `${projects.length} projects, finished and under construction: size, towers, floors, permit numbers and master plans.`, limits: 'This is the builder describing its own projects. Some pages disagree with themselves on acres. We traced site layouts from the published plans, so positions are close, not surveyed.' },
     { name: 'Square Yards and NoBroker project pages', url: asking['my-home-vyoma'].source.url, date: asking['my-home-vyoma'].source.checked, gives: `Asking prices for ${Object.keys(asking).length} My Home projects, each with the month the portal gives.`, limits: 'These are asking prices on portals, not the builder’s price list, not registered sale prices and not a quote from KONU. We matched each page to its project by name, and by RERA number where the builder gives one. When a page gives two different rates per sq ft we leave the rate out.' },
+    { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright', date: near['my-home-vyoma'].checked, gives: 'Schools, hospitals, shops and stations near each My Home project, and the street map.', limits: 'Volunteers add these places, so some are missing or out of date. Distances are straight lines, not road distances.' },
+    { name: 'Pictures and video', url: 'https://commons.wikimedia.org', date: near['my-home-vyoma'].checked, gives: 'Satellite views from Esri, photos of the area from Wikimedia Commons with the photographer named, and the builder’s own video on YouTube.', limits: 'We do not copy the builder’s pictures or pictures from search results, because we have no permission to. Area photos show the neighbourhood, not the project.' },
   ];
   const cannot = [
     ['Owner names, pahani and ROR', 'Bhu Bharati does not answer automatic requests from our server. Look up one survey number at a time on its site.'],

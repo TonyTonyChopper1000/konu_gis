@@ -1,9 +1,8 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { layoutFeatures, toLngLat } from '@/lib/geo';
+import { layoutFeatures } from '@/lib/geo';
 import type { LayerStyle, MapProvider } from '@/lib/map/provider';
 import type { LngLat, Project } from '@/lib/types';
-import type { Sun } from '@/lib/scene/sun';
 
 const part = (...p: string[]) => ['in', ['get', 'part'], ['literal', p]];
 const STYLE: LayerStyle[] = [
@@ -11,9 +10,10 @@ const STYLE: LayerStyle[] = [
   { type: 'line', minzoom: 12.5, filter: part('road'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#a9bccb', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 13, 1, 18, 20], 'line-opacity': ['get', 'o'] } },
   { type: 'line', minzoom: 12.5, filter: part('site'), paint: { 'line-color': '#48607a', 'line-width': 1.6, 'line-opacity': ['get', 'o'] } },
 ];
-// A thin slab, because an extrusion layer blends once: overlapping shadows do not get darker.
-const SHADOW: LayerStyle[] = [{ type: 'fill-extrusion', minzoom: 13, paint: { 'fill-extrusion-color': '#12263a', 'fill-extrusion-height': 0.4, 'fill-extrusion-opacity': 0.28, 'fill-extrusion-vertical-gradient': false } }];
-const BUILT: LayerStyle[] = [{ type: 'fill-extrusion', minzoom: 12.5, clickable: true, paint: { 'fill-extrusion-color': ['match', ['get', 'kind'], 'club', '#bcd6ea', '#ffffff'], 'fill-extrusion-height': ['*', ['max', 0.6, ['get', 'height']], ['get', 'o']], 'fill-extrusion-opacity': 0.96 } }];
+const BUILT: LayerStyle[] = [
+  { type: 'fill', minzoom: 12.5, clickable: true, paint: { 'fill-color': ['match', ['get', 'kind'], 'club', '#bcd6ea', '#ffffff'], 'fill-opacity': ['get', 'o'] } },
+  { type: 'line', minzoom: 12.5, paint: { 'line-color': '#48607a', 'line-width': 1.2, 'line-opacity': ['get', 'o'] } },
+];
 const none: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 export function hull(points: LngLat[]): LngLat[] {
@@ -21,14 +21,9 @@ export function hull(points: LngLat[]): LngLat[] {
   const half = (list: LngLat[]) => { const h: LngLat[] = []; for (const q of list) { while (h.length >= 2 && cross(h.at(-2)!, h.at(-1)!, q) <= 0) h.pop(); h.push(q); } h.pop(); return h; };
   return [...half(p), ...half([...p].reverse())];
 }
-/** Ground shadow of each building block: its outline swept away from the sun. */
-export function shadowsOf(projects: Project[], sun: Sun): GeoJSON.FeatureCollection {
-  if (sun.altitude <= 1) return none; const len = 1 / Math.tan((Math.max(4, sun.altitude) * Math.PI) / 180), a = (sun.azimuth * Math.PI) / 180, [sx, sy] = [-Math.sin(a) * len, -Math.cos(a) * len];
-  return { type: 'FeatureCollection', features: projects.flatMap((p) => (p.layout?.buildings ?? []).flatMap((b) => b.blocks.map((r): GeoJSON.Feature => { const h = hull([...r, ...r.map(([x, y]): LngLat => [x + sx * b.height, y + sy * b.height])]).map((q) => toLngLat(q, [p.lng, p.lat])); return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[...h, h[0]!]] } }; }))) };
-}
 
 /** Draws each real project's site plan the first time it comes into view: ground, roads, then towers one by one. */
-export function useProjects(map: MapProvider | null, projects: Project[], on: boolean, sun: Sun | null) {
+export function useProjects(map: MapProvider | null, projects: Project[], on: boolean) {
   const grown = useRef(new Map<string, number>());
   useEffect(() => {
     if (!map) return; const known = grown.current; if (!on) { for (const k of ['project-ground', 'project-built']) map.setGeo(k, none, k === 'project-ground' ? STYLE : BUILT); return; }
@@ -45,5 +40,4 @@ export function useProjects(map: MapProvider | null, projects: Project[], on: bo
     const look = () => { if (map.getView().zoom < 12.9) return; const [w, s, e, n] = map.getBounds(); let fresh = false; for (const p of projects) if (p.layout && !known.has(p.id) && p.lng > w && p.lng < e && p.lat > s && p.lat < n) { known.set(p.id, performance.now()); fresh = true; } if (fresh) { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint); } };
     paint(performance.now()); look(); const off = map.on('rest', look); return () => { cancelAnimationFrame(frame); off(); };
   }, [map, projects, on]);
-  useEffect(() => { map?.setGeo('project-shadow', on && sun ? shadowsOf(projects, sun) : none, SHADOW); }, [map, projects, on, sun]);
 }

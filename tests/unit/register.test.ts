@@ -3,13 +3,15 @@ import projects from '@data/projects.json';
 import rera from '@data/rera.json';
 import asking from '@data/asking.json';
 import details from '@data/project-details.json';
+import near from '@data/nearby.json';
+import more from '@data/project-more.json';
 import { connect, loadProjects, migrate, type Db } from '@/lib/db/connect';
 import { findProjects, getRecord, projectIds, registerCounts, type ProjectQuery } from '@/lib/db/projects';
 import { onRecord } from '@/lib/legal';
 import { buildRecords, surveyNumbers, type Extras, type ReraFile } from '@/lib/register';
 import type { Project } from '@/lib/types';
 
-const file = rera as unknown as ReraFile, extras = { asking, details } as unknown as Extras, records = buildRecords(projects as unknown as Project[], file, extras), one = (id: string) => records.find((r) => r.id === id)!;
+const file = rera as unknown as ReraFile, extras = { asking, details, near, more } as unknown as Extras, records = buildRecords(projects as unknown as Project[], file, extras), one = (id: string) => records.find((r) => r.id === id)!;
 const q = (over: Partial<ProjectQuery> = {}): ProjectQuery => ({ bounds: [77, 15, 82, 20], find: '', has: [], area: null, draw: null, page: 0, ...over });
 
 describe('records', () => {

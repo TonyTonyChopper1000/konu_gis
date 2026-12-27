@@ -10,7 +10,7 @@ import type { ProjectRecord, SurveyParcel } from '@/lib/types';
 const TONE: Record<Finding, string> = { record: 'bg-accent-soft text-accent', stated: 'bg-sunk text-ink', differs: 'border border-ink-2 text-ink', none: 'border border-line-2 text-ink-2' };
 
 /** What government records and the builder say about a project, then what a buyer still has to check and exactly where. */
-export function LegalRecord({ r }: { r: ProjectRecord }) {
+export function LegalRecord({ r, onAsk }: { r: ProjectRecord; onAsk?: () => void }) {
   const rows = useMemo(() => onRecord(r, MAP_DATE), [r]);
   return (
     <>
@@ -22,7 +22,7 @@ export function LegalRecord({ r }: { r: ProjectRecord }) {
                 <p className="mt-1 max-w-[62ch] text-sm">{x.detail}</p>{x.source ? <p className="mt-1 text-[13px] text-ink-2">Source: <a className="underline" href={x.source.url} {...(x.source.url.startsWith('/') ? {} : { target: '_blank', rel: 'noreferrer' })}>{x.source.name}</a>, checked {monthOf(x.source.checked)}</p> : null}</dd></div>))}</dl>
           {r.parcels.length ? <ParcelMap parcels={r.parcels} at={r.lng !== null && r.lat !== null && r.position === 'builder' ? [r.lng, r.lat] : null} /> : null}
         </div></section>
-      <DeedHistory r={r} />
+      <DeedHistory r={r} onAsk={onAsk} />
       <section id="checks" aria-labelledby="checks-h" className="scroll-mt-32 border-t border-line py-8" data-testid="checks"><h2 id="checks-h" className="text-[1.7rem]">Check these before you pay</h2><p className="mt-1 max-w-[68ch] text-ink-2">KONU has not checked these eight for {r.name}. The records sit behind a picture test, a login or a paid request, so they have to be opened by a person.</p>
         <ul className="mt-4 border-t border-line">{CHECKS.map((c) => (
           <li key={c.id} className="border-b border-line"><details className="group"><summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden"><span className="font-semibold group-open:text-accent">{c.title}</span><span className="flex flex-none items-center gap-3 text-sm text-ink-2">Not checked<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" className="transition-transform group-open:rotate-180" aria-hidden><path d="M2.500 5 7 9.500 11.500 5" /></svg></span></summary>

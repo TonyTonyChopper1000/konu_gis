@@ -1,0 +1,103 @@
+{
+ "my-home-vyoma": {
+  "clubhouse": "Two clubhouses, over 1,00,000 sq ft together",
+  "largest": "9,328 sq ft, one home",
+  "specs": [
+   [
+    "Structure",
+    "Reinforced concrete shear walls, designed for wind and earthquake zone 2"
+   ],
+   [
+    "Living, dining and kitchen floors",
+    "Imported marble"
+   ],
+   [
+    "Bedroom floors",
+    "Engineered wood"
+   ],
+   [
+    "Balcony, bathroom and utility floors",
+    "Anti-skid vitrified tiles"
+   ],
+   [
+    "Air conditioning",
+    "Central, water-cooled, with a prepaid meter for each home. The kitchen is not covered"
+   ],
+   [
+    "Kitchen",
+    "Water and drain points only. The buyer fits the platform and sink"
+   ],
+   [
+    "Main door",
+    "Hardwood frame with a teak veneer shutter"
+   ],
+   [
+    "Windows",
+    "Aluminium, with space for a mosquito mesh"
+   ],
+   [
+    "Power",
+    "Three-phase supply to each home, with metered generator backup"
+   ],
+   [
+    "Water",
+    "Treated borewell water, metered for each home. Used water is treated for gardens and flushing"
+   ],
+   [
+    "Fire safety",
+    "Alarms, sprinklers and wet risers"
+   ],
+   [
+    "Security",
+    "Staff day and night, with cameras at entrances, lifts and lobbies"
+   ],
+   [
+    "Gas",
+    "Piped"
+   ],
+   [
+    "Internet and TV",
+    "Points in the living room, and internet in every bedroom"
+   ]
+  ],
+  "progress": {
+   "date": "2026-12-01",
+   "lines": [
+    [
+     "Towers 1 to 6",
+     "Slab work below ground level"
+    ],
+    [
+     "Towers 7 to 12",
+     "No update on the builder’s page"
+    ]
+   ]
+  },
+  "video": {
+   "id": "ORc0VS6rTfs",
+   "title": "Live in the Moment, My Home Vyoma",
+   "by": "My Home Constructions"
+  },
+  "dates": {
+   "source": {
+    "name": "PropNewz review, November 2026",
+    "url": "https://www.propnewz.com/blog/my-home-vyoma-nanakramguda-hyderabad-review",
+    "checked": "2026-12-27"
+   },
+   "rows": [
+    [
+     "28 February 2026",
+     "Building work starts, as declared to RERA"
+    ],
+    [
+     "27 February 2031",
+     "Towers due to be finished"
+    ],
+    [
+     "27 June 2031",
+     "Whole project due to be finished"
+    ]
+   ]
+  }
+ }
+}
