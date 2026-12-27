@@ -24,7 +24,7 @@ export function shotsOf(r: ProjectRecord, p: Project | null): Shot[] {
 /** One line under any group of pictures: whose they are, and that area photos are not the project. */
 export function Credits({ id }: { id: string }) {
   const own = (pictures as Record<string, Picture[]>)[id] ?? [], who = [...new Map(own.map((x) => [x.by, x])).values()];
-  return <>{who.length ? <>Tower photos show the area, not this project. Photos: {who.map((x) => <span key={x.by}>{link(x.page, x.by)}, {link(x.licenceUrl, x.licence)}. </span>)}</> : null}{IMAGERY_CREDIT}</>;
+  return <>{who.length ? <>Area photos do not show this project. Photos: {who.map((x) => <span key={x.by}>{link(x.page, x.by)}, {link(x.licenceUrl, x.licence)}. </span>)}</> : null}{IMAGERY_CREDIT}</>;
 }
 /** A panorama taller than the box is wide: drag it, or use the slider, to look left and right. */
 function Look({ src, title }: { src: string; title: string }) {
