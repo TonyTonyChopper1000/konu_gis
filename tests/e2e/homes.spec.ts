@@ -86,3 +86,7 @@ test('homes sit beside the projects once there are some', async ({ page }) => {
   await page.goto('/search'); await expect(page.getByTestId('projects')).toBeVisible(); await page.getByRole('radio', { name: 'Buy' }).click(); await expect(page).toHaveURL(/mode=buy/); await expect(page.locator('article').first()).toBeVisible();
   await page.getByRole('radio', { name: 'Projects' }).click(); await expect(page).not.toHaveURL(/mode=/); await expect(page.getByTestId('projects')).toBeVisible();
 });
+test('a deed history runs oldest first, shows its breaks and keeps names private', async ({ page, request }) => {
+  await page.goto('/project/my-home-bhooja'); const d = page.getByTestId('deeds'); await expect(d.getByRole('listitem').first()).toContainText('Sale deed'); await expect(d).toContainText('relies on document 5/1961, which we do not have'); await expect(d).toContainText('Not searched: 2000 to 2004'); await expect(d).toContainText('1234');
+  expect(await page.content()).not.toMatch(/Hidden|4321000/); expect(await (await request.get('/api/land?project=my-home-bhooja')).text()).not.toMatch(/Hidden|4321000|party|amount/);
+});

@@ -4,6 +4,8 @@ import { COST_CONFIG } from '../costs';
 import type { Area, Project } from '../types';
 import { buildRecords, placeOf, type ReraFile } from '../register';
 import { closeRing } from '../geo';
+import { readLandCsv } from '../land';
+import { saveLand } from './land';
 
 export interface Db {
   query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]>;
@@ -91,7 +93,8 @@ export async function connect(options: { url?: string } = {}): Promise<Db> {
   await migrate(db);
   await loadProjects(db);
   await loadBasics(db);
-  // Only the browser tests set this, to a file made by tests/fixtures/write.ts.
+  // Only the browser tests set these, to files made by tests/fixtures/write.ts.
   if (process.env.TEST_HOMES) await loadListings(db, JSON.parse(await readFile(/* turbopackIgnore: true */ process.env.TEST_HOMES, 'utf8')));
+  if (process.env.TEST_LAND) await saveLand(db, readLandCsv(await readFile(/* turbopackIgnore: true */ process.env.TEST_LAND, 'utf8')).rows);
   return db;
 }

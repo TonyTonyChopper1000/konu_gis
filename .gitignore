@@ -11,3 +11,5 @@ next-env.d.ts
 test-results/
 playwright-report/
 .env*.local
+# Filled-in deed sheets name private people
+land*.csv

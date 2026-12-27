@@ -11,6 +11,8 @@ import type { Weights } from '@/lib/search-params';
 
 import { useKept, useUi } from '@/lib/store';
 import { openOverlay } from '@/lib/use-search';
+import { LAND_KINDS } from '@/lib/land';
+import { useDeeds } from '../property/DeedHistory';
 import { formatArea, formatCentre } from '@/parcels/lib/geo.js';
 import { Photos } from '../listing/Photos';
 import { CardActions, openHome, ScoreChip } from '../listing/HomeCard';
@@ -56,7 +58,7 @@ export function BuildingUnits({ id, inSearch }: { id: string; inSearch: Set<stri
 }
 const Soon = ({ children }: { children: ReactNode }) => <li className="flex justify-between gap-3 py-1.5 text-sm"><span>{children}</span><span className="text-ink-2">Coming soon</span></li>;
 export function ParcelInfo({ p }: { p: Parcel }) {
-  const a = formatArea(p.sqm), c = formatCentre(p.centre) as { shown: string };
+  const deeds = useDeeds(p.gisId ? { parcel: p.gisId } : null), a = formatArea(p.sqm), c = formatCentre(p.centre) as { shown: string };
   return (
     <div className="p-4" data-testid="parcel"><p className="text-sm text-ink-2">{p.survey ? p.label : 'Parcel'}</p><h3 className="pr-10 text-3xl">{p.survey ?? 'No number'}</h3><p className="mt-1 text-sm">{p.place.join(', ')}</p>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 text-sm">
@@ -64,8 +66,8 @@ export function ParcelInfo({ p }: { p: Parcel }) {
         <div><dt className="text-ink-2">Square metres</dt><dd>{a.squareMetres}</dd></div><div><dt className="text-ink-2">GIS ID</dt><dd className="break-all">{p.gisId ?? 'Not recorded'}</dd></div>
         <div className="col-span-2"><dt className="text-ink-2">Centre point</dt><dd>{c.shown}</dd></div>{p.extras.map((e) => <div key={e.label}><dt className="text-ink-2">{e.label}</dt><dd>{e.value}</dd></div>)}
       </dl>
-      <ul className="mt-3 border-t border-line pt-2"><Soon>Ownership</Soon><Soon>Zoning and land use</Soon><Soon>Approvals</Soon><Soon>Price guidance</Soon></ul>
-      <p className="mt-2 text-xs text-ink-2">Measured from the map outline. {p.source}, not a legal boundary.</p><a className="link mt-2 inline-flex min-h-11 items-center text-sm" href="/parcels">Open the survey explorer</a></div>
+      <ul className="mt-3 border-t border-line pt-2"><li className="flex justify-between gap-3 py-1.5 text-sm"><span>Deed history</span><span className="text-ink-2" data-testid="parcel-deeds">{deeds.data ? (deeds.data.length ? `${deeds.data.length} on file` : 'None loaded') : deeds.isError ? 'Did not load' : p.gisId ? 'Looking' : 'None loaded'}</span></li>{deeds.data?.map((e) => <li key={e.id} className="py-0.5 text-sm text-ink-2">{e.year}, {LAND_KINDS[e.kind].toLowerCase()}{e.docNo ? ` ${e.docNo}` : ''}</li>)}<Soon>Zoning and land use</Soon><Soon>Approvals</Soon><Soon>Price guidance</Soon></ul>
+      <p className="mt-2 text-xs text-ink-2">Measured from the map outline. {p.source}, not a legal boundary.</p></div>
   );
 }
 const HOW = { builder: 'The pin is the builder’s own position.', parcel: 'The pin is on the survey parcels named in the RERA filing.', filed: 'The pin is the point given in the RERA filing. It has not been matched to a survey parcel.', none: '' };

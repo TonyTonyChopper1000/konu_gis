@@ -18,7 +18,7 @@ function outline(file: ReraFile, id: string): SurveyParcel | null {
   for (let i = 0; i < o[2].length; i += 2) { x += o[2][i]!; y += o[2][i + 1]!; ring.push([x / 1e6, y / 1e6]); }
   return { gisId: id, survey: o[0], village: o[1], ring };
 }
-export const BHU_NAKSHA: Omit<SourceRef, 'checked'> = { name: 'Bhu Naksha parcel map (TGRAC)', url: '/parcels' };
+export const BHU_NAKSHA: Omit<SourceRef, 'checked'> = { name: 'Bhu Naksha parcel map (TGRAC)', url: '/sources#survey-map' };
 
 /** One record per real project. A project known from both the builder and RERA becomes a single record. */
 export function buildRecords(projects: Project[], file: ReraFile): ProjectRecord[] {

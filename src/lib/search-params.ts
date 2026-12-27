@@ -40,8 +40,10 @@ export const DEFAULT_WEIGHTS: Weights = { schools: 2, commute: 2, sunlight: 2, f
 export type Show = 'projects' | 'homes';
 export const HAS = { plan: 'With a site plan', survey: 'Matched to the survey map', done: 'Completed' } as const;
 export type Has = keyof typeof HAS;
+export const ORDERS = { best: 'Best documented', name: 'Name, A to Z' } as const;
+export type Order = keyof typeof ORDERS;
 export interface SearchState {
-  show: Show; find: string; has: Has[];
+  show: Show; find: string; has: Has[]; order: Order;
   filters: Filters; sort: Sort; layout: Layout; weights: Weights;
   area: string | null; draw: string | null;
   view: { lng: number; lat: number; zoom: number } | null;
@@ -81,7 +83,7 @@ export function parseSearch(q: URLSearchParams): SearchState {
     // Any home filter in a link means homes, so links shared before projects existed still work.
     show: Object.keys(filtersSchema.shape).some((k) => q.has(k)) ? 'homes' : 'projects',
     find: (q.get('find') ?? '').trim().slice(0, 80), has: (q.get('has') ?? '').split(',').filter((h): h is Has => Object.hasOwn(HAS, h)),
-    filters: parseFilters(q),
+    order: pick(ORDERS, q.get('order'), 'best'), filters: parseFilters(q),
     sort: pick(SORTS, q.get('sort'), 'recommended'), layout: pick(LAYOUTS, q.get('layout'), 'split'), weights: parseWeights(q.get('w')),
     draw: draw && decodeRing(draw) ? draw : null,
     area: area && /^[a-z-]{1,40}$/.test(area) ? area : null,
@@ -99,7 +101,7 @@ export const weightsText = (w: Weights) => SCORE_KEYS.map((k) => w[k]).join('-')
 
 export function searchToQuery(s: SearchState): string {
   const q = new URLSearchParams(s.show === 'homes' ? [['mode', s.filters.mode], ...filterEntries(s.filters).filter(([k]) => k !== 'mode')] : []);
-  if (s.show === 'projects') { if (s.find) q.set('find', s.find); if (s.has.length) q.set('has', s.has.join(',')); }
+  if (s.show === 'projects') { if (s.find) q.set('find', s.find); if (s.has.length) q.set('has', s.has.join(',')); if (s.order !== 'best') q.set('order', s.order); }
   if (s.sort !== 'recommended') q.set('sort', s.sort);
   if (s.layout !== 'split') q.set('layout', s.layout);
   if (weightsText(s.weights) !== weightsText(DEFAULT_WEIGHTS)) q.set('w', weightsText(s.weights));

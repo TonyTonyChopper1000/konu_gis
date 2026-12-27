@@ -101,5 +101,5 @@ export interface ProjectRecord {
   gap: number | null;
   sources: SourceRef[];
 }
-export interface ProjectCard { id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
+export interface ProjectCard { /** Outlines of its first few survey parcels, for the picture. */ land: LngLat[][]; id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
 export interface ProjectsResponse { total: number; unplaced: number; items: ProjectCard[]; points: { id: string; name: string; lng: number; lat: number }[] }

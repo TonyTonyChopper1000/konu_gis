@@ -15,6 +15,6 @@ export default defineConfig({
   // The app must be built first: npm run build
   webServer: [
     { command: `npx next start -p ${port}`, url: `${site}/api/projects?id=my-home-bhooja`, timeout: 60_000, reuseExistingServer: false },
-    { command: `npx tsx tests/fixtures/write.ts ${file} && npx next start -p ${port + 1}`, env: { TEST_HOMES: file }, url: `${homes}/api/listings?ids=KN-00001`, timeout: 60_000, reuseExistingServer: false },
+    { command: `npx tsx tests/fixtures/write.ts ${file} && npx next start -p ${port + 1}`, env: { TEST_HOMES: file, TEST_LAND: 'test-results/fixtures/land.csv' }, url: `${homes}/api/listings?ids=KN-00001`, timeout: 60_000, reuseExistingServer: false },
   ],
 });
