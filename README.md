@@ -73,6 +73,8 @@ their builds refresh the same project table, so give previews their own Neon bra
 | `IP_HASH_SALT` | Random text used to hash addresses for the enquiry limit |
 | `ANTHROPIC_API_KEY`, `ASK_MODEL` | Optional. With both, Ask uses that model; otherwise it uses built-in rules |
 
+All tables live in their own schema: `konu`, or `konu_preview` for Vercel preview deployments. Nothing outside it is read or changed, so the database can be shared with another app.
+
 The design rules, data rules and what is not finished are in [docs/property-search.md](docs/property-search.md).
 
 ---

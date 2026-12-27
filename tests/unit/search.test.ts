@@ -22,12 +22,12 @@ describe('counting rules', () => {
   beforeAll(async () => {
     const xs = [1, 2, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12];
     for (const [i, x] of xs.entries()) {
-      await db.query(`insert into listings (id, mode, type, title, description, status, price, size_sqft, address, locality, building_id, listed_at, geom)
+      await db.query(`insert into konu.listings (id, mode, type, title, description, status, price, size_sqft, address, locality, building_id, listed_at, geom)
         values ($1, 'buy', 'flat', 't', 'd', 'ready', $2, 1000, 'a', 'l', $3, now(), st_setsrid(st_makepoint($4::float8, $5::float8), 4326))`,
       [`T-${'ABCDEFGHIJKL'[i]}`, 1_000_000 + i, x === 2 ? 'T-BLD' : null, x * u, 2 * u]);
     }
   });
-  afterAll(() => db.query(`delete from listings where id like 'T-%'`));
+  afterAll(() => db.query(`delete from konu.listings where id like 'T-%'`));
   const view = (e: number): Bounds => [0, 0, e * u, 4 * u];
   const ring = (e: number) => encodeRing(rect(e).map(([x, y]) => [x * u, y * u]));
   it('gives 8, 5, 8 with the city outline, 12 without it, and 3 in the small drawn area', async () => {
@@ -111,11 +111,11 @@ describe('filters and sorting', () => {
 describe('made-up homes', () => {
   it('are never loaded by the app itself', () => { expect(startsEmpty).toBe(true); });
   it('are flagged in the fixture and carry no RERA number', async () => {
-    const [row] = await db.query<{ n: number }>("select count(*)::int as n from listings where not is_demo and id like 'KN-%'"); expect(row!.n).toBe(0);
+    const [row] = await db.query<{ n: number }>("select count(*)::int as n from konu.listings where not is_demo and id like 'KN-%'"); expect(row!.n).toBe(0);
     expect(JSON.stringify((await getListings(db, ['KN-00001']))[0])).not.toMatch(/P0\d{8,}/);
   });
   it('are taken out by the next set-up, and real listings stay', async () => {
-    await db.exec("update listings set is_demo = false where id = 'KN-00002'"); await migrate(db);
-    expect(await db.query("select id from listings where id like 'KN-%'")).toEqual([{ id: 'KN-00002' }]);
+    await db.exec("update konu.listings set is_demo = false where id = 'KN-00002'"); await migrate(db);
+    expect(await db.query("select id from konu.listings where id like 'KN-%'")).toEqual([{ id: 'KN-00002' }]);
   });
 });
