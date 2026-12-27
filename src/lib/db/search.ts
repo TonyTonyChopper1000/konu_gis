@@ -49,7 +49,7 @@ function conditions(q: SearchQuery, p: Params) {
   const place = PLACES.find((x) => x.id === f.commuteTo);
   if (place) where.push(`st_dwithin(geom::geography, st_setsrid(st_makepoint(${p.add(place.at[0])}::float8, ${p.add(place.at[1])}::float8), 4326)::geography, ${p.add(reachMetres(f.commuteBy ?? 'car', f.commuteMax ?? 30))}::float8)`);
   // An outline narrows the view: results are inside the visible map AND inside the outline.
-  if (q.area) where.push(`st_covers((select geom from areas where id = ${p.add(q.area)}), geom)`);
+  if (q.area) where.push(`st_covers((select geom from konu.areas where id = ${p.add(q.area)}), geom)`);
   const ring: LngLat[] | null = q.draw ? decodeRing(q.draw) : null;
   if (ring) where.push(`st_covers(st_makevalid(st_setsrid(st_geomfromgeojson(${p.add(JSON.stringify({ type: 'Polygon', coordinates: [closeRing(ring)] }))}), 4326)), geom)`);
   const price: string[] = [];
@@ -86,7 +86,7 @@ export async function search(db: Db, q: SearchQuery): Promise<SearchResponse> {
   const offset = p.add(q.page * PAGE_SIZE);
   // One statement, one snapshot: the count, list, histogram and pins cannot disagree.
   const [row] = await db.query<Raw>(`
-    with base as materialized (select l.*, ${overallSql(q.weights)} as overall from listings l where ${c.where}),
+    with base as materialized (select l.*, ${overallSql(q.weights)} as overall from konu.listings l where ${c.where}),
     hits as materialized (select * from base where ${c.price}),
     stats as (select count(*)::int as total, percentile_cont(0.5) within group (order by price)::float8 as median from hits),
     span as (select min(price)::float8 as lo, max(price)::float8 as hi from base),
@@ -120,7 +120,7 @@ export async function search(db: Db, q: SearchQuery): Promise<SearchResponse> {
   const relax = r.total > 0 ? [] : (await Promise.all(chips.map(async (chip) => {
     const rp = new Params();
     const rc = conditions({ ...q, filters: without(q.filters, chip.keys) }, rp);
-    const [n] = await db.query<{ total: number }>(`select count(*)::int as total from listings where ${rc.where} and ${rc.price}`, rp.values);
+    const [n] = await db.query<{ total: number }>(`select count(*)::int as total from konu.listings where ${rc.where} and ${rc.price}`, rp.values);
     return { filter: chip.keys.join(','), label: chip.label, total: n?.total ?? 0 };
   }))).filter((x) => x.total > 0).sort((a, b) => b.total - a.total).slice(0, 3);
 
@@ -133,7 +133,7 @@ export async function search(db: Db, q: SearchQuery): Promise<SearchResponse> {
   };
 }
 
-const withOverall = (w: Weights = DEFAULT_WEIGHTS) => `(select l.*, ${overallSql(w)} as overall from listings l) x`;
+const withOverall = (w: Weights = DEFAULT_WEIGHTS) => `(select l.*, ${overallSql(w)} as overall from konu.listings l) x`;
 export async function getListings(db: Db, ids: string[]): Promise<Listing[]> {
   const rows = await db.query<Raw>(`select ${FULL} from ${withOverall()} where id = any(string_to_array($1, ','))`, [ids.join(',')]);
   const by = new Map(rows.map((x) => [x.id as string, toCard<Listing>(x)]));
@@ -145,19 +145,19 @@ export async function unitsIn(db: Db, buildingId: string): Promise<ListingCard[]
 /** Same mode and type, nearest first, weighted by how close the price is. */
 export async function similar(db: Db, l: Listing, limit = 4): Promise<ListingCard[]> {
   return (await db.query<Raw>(`select ${CARD} from ${withOverall()} where id <> $1 and mode = $2 and type = $3 and (building_id is null or building_id is distinct from $4)
-    order by st_distance(geom, (select geom from listings where id = $1)) * 20 + abs(ln(price::float8 / $5::float8)), id limit ${limit}`, [l.id, l.mode, l.type, l.buildingId, l.price])).map((x) => toCard<ListingCard>(x));
+    order by st_distance(geom, (select geom from konu.listings where id = $1)) * 20 + abs(ln(price::float8 / $5::float8)), id limit ${limit}`, [l.id, l.mode, l.type, l.buildingId, l.price])).map((x) => toCard<ListingCard>(x));
 }
 export async function inArea(db: Db, areaId: string, limit = 24): Promise<{ total: number; items: ListingCard[] }> {
-  const [n] = await db.query<{ total: number }>('select count(*)::int as total from listings where area_id = $1', [areaId]);
+  const [n] = await db.query<{ total: number }>('select count(*)::int as total from konu.listings where area_id = $1', [areaId]);
   const items = (await db.query<Raw>(`select ${CARD} from ${withOverall()} where area_id = $1 order by overall desc nulls last, id limit ${limit}`, [areaId])).map((x) => toCard<ListingCard>(x));
   return { total: n?.total ?? 0, items };
 }
 /** Buy, Rent and everything about homes stay hidden until there is one. */
-export const hasHomes = async (db: Db) => (await db.query<{ yes: boolean }>('select exists (select 1 from listings) as yes'))[0]!.yes;
+export const hasHomes = async (db: Db) => (await db.query<{ yes: boolean }>('select exists (select 1 from konu.listings) as yes'))[0]!.yes;
 
 export async function costConfig(db: Db): Promise<CostConfig> {
   const [r] = await db.query<Raw>(`select to_char(effective_date, 'YYYY-MM-DD') as effective_date, interest_rate::float8, loan_years, down_payment_pct::float8, stamp_duty_pct::float8, transfer_duty_pct::float8, registration_pct::float8, source_name, source_url
-    from cost_config where effective_date <= current_date order by effective_date desc limit 1`);
+    from konu.cost_config where effective_date <= current_date order by effective_date desc limit 1`);
   if (!r) throw new Error('cost_config has no row in effect');
   return Object.fromEntries(Object.entries(r).map(([k, v]) => [camel(k), v])) as unknown as CostConfig;
 }

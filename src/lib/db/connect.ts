@@ -24,13 +24,16 @@ async function embedded(): Promise<Db> {
     close: () => pg.close(),
   };
 }
+/** Queries name their tables as konu.something. Vercel's preview copies of the site share the live site's database, so they get a schema of their own. */
+export const schemaFor = (env = process.env.VERCEL_ENV) => (env === 'preview' ? 'konu_preview' : 'konu');
 async function remote(url: string): Promise<Db> {
+  const schema = schemaFor(), own = (text: string) => (schema === 'konu' ? text : text.replace(/\bkonu(?=[.;])/g, schema));
   const { default: postgres } = await import('postgres');
   // prepare: false keeps it working behind Supabase's transaction pooler.
   const sql = postgres(url, { onnotice: () => {}, prepare: false, max: 5 });
   return {
-    query: async <T>(text: string, params: unknown[] = []) => (await sql.unsafe(text, params as never[])) as unknown as T[],
-    exec: async (text) => { await sql.unsafe(text); },
+    query: async <T>(text: string, params: unknown[] = []) => (await sql.unsafe(own(text), params as never[])) as unknown as T[],
+    exec: async (text) => { await sql.unsafe(own(text)); },
     close: () => sql.end(),
   };
 }
@@ -47,15 +50,15 @@ export async function loadProjects(db: Db) {
   for (let i = 0; i < records.length; i += 400) {
     const rows = records.slice(i, i + 400).map((r) => ({ id: r.id, record: r, search: [r.name, r.builder, placeOf(r), r.village, r.mandal, r.rera?.number, r.survey?.text].filter(Boolean).join(' ').toLowerCase() }));
     await db.query(
-      `insert into projects (id, name, builder, locality, village, mandal, district, status, rera, survey, position, has_plan, record, search, geom)
+      `insert into konu.projects (id, name, builder, locality, village, mandal, district, status, rera, survey, position, has_plan, record, search, geom)
        select x->>'id', r->>'name', r->>'builder', r->>'locality', r->>'village', r->>'mandal', r->>'district', r->>'status', r->'rera'->>'number', r->'survey'->>'text', r->>'position', (r->>'hasPlan')::boolean, r, x->>'search',
          case when r->>'lng' is null then null else st_setsrid(st_makepoint((r->>'lng')::float8, (r->>'lat')::float8), 4326) end
        from jsonb_array_elements($1::text::jsonb) x, lateral (select x->'record' as r) y
        on conflict (id) do update set name = excluded.name, builder = excluded.builder, locality = excluded.locality, village = excluded.village, mandal = excluded.mandal, district = excluded.district, status = excluded.status, rera = excluded.rera,
          survey = excluded.survey, position = excluded.position, has_plan = excluded.has_plan, record = excluded.record, search = excluded.search, geom = excluded.geom, loaded_at = now()`, [JSON.stringify(rows)]);
   }
-  await db.query(`delete from projects where not (id = any(string_to_array($1, ',')))`, [records.map((r) => r.id).join(',')]);
-  await db.exec('analyze projects');
+  await db.query(`delete from konu.projects where not (id = any(string_to_array($1, ',')))`, [records.map((r) => r.id).join(',')]);
+  await db.exec('analyze konu.projects');
   return records.length;
 }
 
@@ -65,25 +68,25 @@ const COLUMNS = ['id', 'is_demo', 'mode', 'type', 'title', 'description', 'statu
 export async function loadBasics(db: Db) {
   const areas = JSON.parse(await file('data/areas.json')) as Area[];
   await db.query(
-    `insert into areas (id, name, kind, mandal, source, geom)
+    `insert into konu.areas (id, name, kind, mandal, source, geom)
      select a->>'id', a->>'name', a->>'kind', a->>'mandal', a->>'source', st_makevalid(st_setsrid(st_geomfromgeojson((a->'geom')::text), 4326))
      from jsonb_array_elements($1::text::jsonb) a on conflict (id) do nothing`,
     [JSON.stringify(areas.map((a) => ({ ...a, geom: { type: 'Polygon', coordinates: [closeRing(a.ring)] } })))],
   );
   const keys = Object.keys(COST_CONFIG);
-  await db.query(`insert into cost_config (${keys.join(',')}) values (${keys.map((_, i) => `$${i + 1}`).join(',')}) on conflict do nothing`, Object.values(COST_CONFIG));
+  await db.query(`insert into konu.cost_config (${keys.join(',')}) values (${keys.map((_, i) => `$${i + 1}`).join(',')}) on conflict do nothing`, Object.values(COST_CONFIG));
 }
 
 /** Adds homes for sale or rent. An id that is already there is left as it is. */
 export async function loadListings(db: Db, rows: Record<string, unknown>[]) {
   for (let i = 0; i < rows.length; i += 2000) {
     await db.query(
-      `insert into listings (${COLUMNS.join(',')}, geom)
+      `insert into konu.listings (${COLUMNS.join(',')}, geom)
        select ${COLUMNS.map((c) => `r.${c}`).join(',')}, st_setsrid(st_makepoint((x->>'lng')::float8, (x->>'lat')::float8), 4326)
-       from jsonb_array_elements($1::text::jsonb) x, jsonb_populate_record(null::listings, x - 'lng' - 'lat') r
+       from jsonb_array_elements($1::text::jsonb) x, jsonb_populate_record(null::konu.listings, x - 'lng' - 'lat') r
        on conflict (id) do nothing`, [JSON.stringify(rows.slice(i, i + 2000))]);
   }
-  await db.exec('analyze listings');
+  await db.exec('analyze konu.listings');
 }
 
 export async function connect(options: { url?: string } = {}): Promise<Db> {

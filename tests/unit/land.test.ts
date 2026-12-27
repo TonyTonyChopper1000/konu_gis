@@ -14,7 +14,7 @@ describe('reading a deed sheet', () => {
 describe('the deed table', () => {
   let db: Db; beforeAll(async () => { db = await connect({ url: '' }); }); afterAll(() => db.close());
   const rows = readLandCsv(sheet(deed, { ...deed, doc_no: '77', dated: '1988-01-02', earlier_doc: '5/1961' }, { ...deed, doc_no: '900', dated: '2015-06-01', earlier_doc: '1234/2009' }, { ...deed, kind: 'certificate', doc_no: 'EC1', dated: '', covers_from: '1983', covers_to: '1999' }, { ...deed, kind: 'certificate', doc_no: 'EC2', dated: '', covers_from: '2005', covers_to: '2026' })).rows;
-  it('starts empty: no deed is ever invented', async () => expect((await db.query<{ n: number }>('select count(*)::int as n from land_documents'))[0]!.n).toBe(0));
+  it('starts empty: no deed is ever invented', async () => expect((await db.query<{ n: number }>('select count(*)::int as n from konu.land_documents'))[0]!.n).toBe(0));
   it('saves a file once, however often it is loaded, and gives no names or amounts back', async () => {
     await saveLand(db, rows); await saveLand(db, rows); const got = await landFor(db, { project: 'my-home-bhooja', parcels: [] }); expect(got).toHaveLength(5); expect(got[0]).toMatchObject({ docNo: '77', dated: '1988-01-02', obtained: '2026-12-01' }); expect(JSON.stringify(got)).not.toMatch(/Private|125000/);
     expect(landChain(got).filter((e) => e.missingEarlier).map((e) => e.docNo)).toEqual(['77']); expect(unsearchedYears(got)).toEqual([[2000, 2004]]); expect(await landFor(db, { parcels: ['TG-1'] })).toEqual([]);

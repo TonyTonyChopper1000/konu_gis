@@ -1,6 +1,6 @@
 -- The history of a piece of land, one row per registered document, oldest to newest.
 -- Rows come only from papers someone obtained: encumbrance certificates, certified deed copies, pahani extracts.
-create table if not exists land_documents (
+create table if not exists konu.land_documents (
   id text primary key,                                 -- made from the office, number, year and land, so loading a file twice changes nothing
   project_id text,                                     -- the project it belongs to, or
   gis_id text,                                         -- the parcel on the survey map (TG-.....-....)
@@ -15,7 +15,7 @@ create table if not exists land_documents (
   check (project_id is not null or gis_id is not null),
   check (kind <> 'certificate' or (covers_from is not null and covers_to is not null and covers_from <= covers_to))
 );
-create index if not exists land_documents_project on land_documents (project_id);
-create index if not exists land_documents_parcel on land_documents (gis_id);
+create index if not exists land_documents_project on konu.land_documents (project_id);
+create index if not exists land_documents_parcel on konu.land_documents (gis_id);
 -- Names and amounts of private people are in here. No policy is added on purpose: only the server can read it.
-alter table land_documents enable row level security;
+alter table konu.land_documents enable row level security;

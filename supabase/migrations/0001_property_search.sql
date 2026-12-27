@@ -1,7 +1,9 @@
 -- KONU property search. Runs on Supabase Postgres and on the embedded PGlite database.
 create extension if not exists postgis;
+-- Everything lives in its own schema, so a database shared with another app is never touched outside it.
+create schema if not exists konu;
 
-create table if not exists areas (
+create table if not exists konu.areas (
   id text primary key,
   name text not null,
   kind text not null check (kind in ('city', 'locality')),
@@ -9,9 +11,9 @@ create table if not exists areas (
   source text not null,
   geom geometry(Geometry, 4326) not null
 );
-create index if not exists areas_geom on areas using gist (geom);
+create index if not exists areas_geom on konu.areas using gist (geom);
 
-create table if not exists listings (
+create table if not exists konu.listings (
   id text primary key,
   is_demo boolean not null default true,
   mode text not null check (mode in ('buy', 'rent')),
@@ -27,7 +29,7 @@ create table if not exists listings (
   furnishing text check (furnishing in ('unfurnished', 'semi', 'full')),
   gated boolean, rera_registered boolean, approval text check (approval in ('HMDA', 'GHMC', 'DTCP')),
   possession_date date,
-  address text not null, locality text not null, area_id text references areas(id),
+  address text not null, locality text not null, area_id text references konu.areas(id),
   building_id text, building_name text,
   photos jsonb not null default '[]',
   score_schools numeric(3,1), score_commute numeric(3,1), score_sunlight numeric(3,1), score_flood numeric(3,1), score_walk numeric(3,1),
@@ -36,12 +38,12 @@ create table if not exists listings (
   listed_at timestamptz not null,
   geom geometry(Point, 4326) not null
 );
-create index if not exists listings_geom on listings using gist (geom);
-create index if not exists listings_mode_price on listings (mode, price);
-create index if not exists listings_building on listings (building_id) where building_id is not null;
+create index if not exists listings_geom on konu.listings using gist (geom);
+create index if not exists listings_mode_price on konu.listings (mode, price);
+create index if not exists listings_building on konu.listings (building_id) where building_id is not null;
 
 -- Loan and tax assumptions. The newest effective_date that is not in the future is used.
-create table if not exists cost_config (
+create table if not exists konu.cost_config (
   effective_date date primary key,
   interest_rate numeric(5,2) not null,
   loan_years smallint not null,
@@ -53,7 +55,7 @@ create table if not exists cost_config (
   source_url text not null
 );
 
-create table if not exists enquiries (
+create table if not exists konu.enquiries (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
   subject_kind text not null check (subject_kind in ('property', 'project', 'parcel')),
@@ -65,17 +67,17 @@ create table if not exists enquiries (
   ip_hash text not null,
   webhook_status text not null default 'pending'
 );
-create index if not exists enquiries_rate on enquiries (ip_hash, created_at);
+create index if not exists enquiries_rate on konu.enquiries (ip_hash, created_at);
 
 -- Row-level security: anyone may read public reference data. Nobody reaches enquiries through
 -- the public API; only the server's own database connection writes and reads them.
-alter table areas enable row level security;
-alter table listings enable row level security;
-alter table cost_config enable row level security;
-alter table enquiries enable row level security;
-drop policy if exists "areas are public" on areas;
-create policy "areas are public" on areas for select using (true);
-drop policy if exists "listings are public" on listings;
-create policy "listings are public" on listings for select using (true);
-drop policy if exists "cost config is public" on cost_config;
-create policy "cost config is public" on cost_config for select using (true);
+alter table konu.areas enable row level security;
+alter table konu.listings enable row level security;
+alter table konu.cost_config enable row level security;
+alter table konu.enquiries enable row level security;
+drop policy if exists "areas are public" on konu.areas;
+create policy "areas are public" on konu.areas for select using (true);
+drop policy if exists "listings are public" on konu.listings;
+create policy "listings are public" on konu.listings for select using (true);
+drop policy if exists "cost config is public" on konu.cost_config;
+create policy "cost config is public" on konu.cost_config for select using (true);
