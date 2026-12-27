@@ -21,6 +21,8 @@ no homes for sale or rent yet, so Buy, Rent and Ask stay hidden until the `listi
 | --- | --- | --- |
 | TG RERA public project map, 1,055 registered projects | `data/rera.json` | `python3 scripts/build-rera.py <map.json> <date read>` (needs `pyarrow`) |
 | My Home Constructions project pages, 17 projects | `data/projects.json` | `node scripts/build-projects.mjs` |
+| Asking prices on Square Yards and NoBroker, 14 projects | `data/asking.json` | by hand from each page, with its month |
+| Amenities and travel times from the builder’s pages | `data/project-details.json` | `python3 -I scripts/build-details.py <folder> <date> <out>` |
 | Bhu Naksha parcels from TGRAC | `public/data/parcels` | see "Rebuilding the data" below |
 
 `map.json` is the project list the public RERA map page loads. To refresh, save it again, run the script with the new

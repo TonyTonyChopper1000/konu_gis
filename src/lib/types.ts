@@ -88,6 +88,10 @@ export interface Project {
 export type Position = 'builder' | 'parcel' | 'filed' | 'none';
 export interface SourceRef { name: string; url: string; checked: string }
 export interface SurveyParcel { gisId: string; survey: string; village: string; ring: LngLat[] }
+/** Asking prices read on a property portal, in rupees. perSqft is null when the page contradicts itself. */
+export interface AskingRead { low: number; high: number; perSqft: number | null; updated: string; source: SourceRef }
+export interface Asking extends AskingRead { possession: string | null; homes: { type: string; sqft: number; price: number }[]; also: AskingRead[] }
+export interface ProjectDetails { checked: string; amenities: string[]; travel: [place: string, minutes: number][] }
 /** Everything on record for one real project. */
 export interface ProjectRecord {
   id: string; name: string; builder: string | null; locality: string | null; village: string | null; mandal: string | null; district: string | null; pin: string | null;
@@ -99,7 +103,8 @@ export interface ProjectRecord {
   /** The survey parcel that the builder's own map position falls on. */
   under: { survey: string; village: string; agrees: boolean | null } | null;
   gap: number | null;
+  asking: Asking | null; details: ProjectDetails | null; homeTypes: string | null;
   sources: SourceRef[];
 }
-export interface ProjectCard { /** Outlines of its first few survey parcels, for the picture. */ land: LngLat[][]; id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
-export interface ProjectsResponse { total: number; unplaced: number; items: ProjectCard[]; points: { id: string; name: string; lng: number; lat: number }[] }
+export interface ProjectCard { /** Outlines of its first few survey parcels, for the picture. */ land: LngLat[][]; price: { low: number; high: number; source: string; updated: string } | null; homeTypes: string | null; id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
+export interface ProjectsResponse { total: number; unplaced: number; items: ProjectCard[]; points: { id: string; name: string; lng: number; lat: number; price: number | null }[] }

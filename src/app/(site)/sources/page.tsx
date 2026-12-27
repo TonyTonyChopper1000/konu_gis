@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ExternalLink } from 'lucide-react';
+import asking from '@data/asking.json';
 import rera from '@data/rera.json';
 import { PageHead } from '@/components/ui/PageHead';
 import { projects } from '@/lib/data-files';
@@ -19,6 +20,7 @@ export default function Page() {
     { name: 'TG RERA public project map', url: rera.url, date: rera.fetched, gives: `${number(rera.projects.length)} registered projects: name, RERA number, village, mandal and survey numbers.`, limits: 'It is the map RERA publishes, not the full register, and many registered projects are missing from it. Positions are typed in by applicants and are often wrong, so we check each one. It has no prices, end dates or certificates. We leave out the boundary notes, because they often name private neighbours.' },
     { name: 'Bhu Naksha parcel map, from TGRAC', url: '', id: 'survey-map', date: MAP_DATE, gives: '38,23,192 survey parcels in 10,852 villages, with their outlines and survey numbers.', limits: 'It shows shapes and numbers, not owners. It has no sub-divisions such as 83/1, some villages such as Tellapur have no numbered parcels, and it can sit some metres off. It is not a legal boundary.' },
     { name: 'My Home Constructions project pages', url: 'https://www.myhomeconstructions.com', date: projects[0]!.checked, gives: `${projects.length} projects, finished and under construction: size, towers, floors, permit numbers and master plans.`, limits: 'This is the builder describing its own projects. Some pages disagree with themselves on acres. We traced site layouts from the published plans, so positions are close, not surveyed.' },
+    { name: 'Square Yards and NoBroker project pages', url: asking['my-home-vyoma'].source.url, date: asking['my-home-vyoma'].source.checked, gives: `Asking prices for ${Object.keys(asking).length} My Home projects, each with the month the portal gives.`, limits: 'These are asking prices on portals, not the builder’s price list, not registered sale prices and not a quote from KONU. We matched each page to its project by name, and by RERA number where the builder gives one. When a page gives two different rates per sq ft we leave the rate out.' },
   ];
   const cannot = [
     ['Owner names, pahani and ROR', 'Bhu Bharati does not answer automatic requests from our server. Look up one survey number at a time on its site.'],
@@ -37,7 +39,7 @@ export default function Page() {
       <section aria-labelledby="cannot" className="border-t border-line py-8"><h2 id="cannot" className="text-[1.7rem]">What we cannot read for you</h2><dl className="mt-4 grid gap-x-12 gap-y-6 md:grid-cols-2">{cannot.map(([t, d]) => <div key={t}><dt className="font-semibold">{t}</dt><dd className="mt-0.5 max-w-[52ch] text-ink-2">{d}</dd></div>)}</dl></section>
       <section aria-labelledby="papers" className="border-t border-line py-8"><h2 id="papers" className="text-[1.7rem]">Papers to collect before you pay</h2><p className="mt-1 max-w-[68ch] text-ink-2">Every project page has the steps for each of these, with the numbers to search.</p>
         <div className="scroll-x mt-4"><table className="w-full min-w-[640px] border-collapse text-left"><thead><tr className="border-b border-line-2 text-sm text-ink-2"><th className="py-2 pr-6 font-normal">Check</th><th className="py-2 pr-6 font-normal">Ask the seller for</th><th className="py-2 font-normal">Confirm it at</th></tr></thead><tbody>{CHECKS.map((c) => <tr key={c.id} className="border-b border-line align-top"><th scope="row" className="py-3 pr-6 font-semibold">{c.title}</th><td className="max-w-[40ch] py-3 pr-6">{c.ask}</td><td className="py-3"><a className="underline" href={c.site.url} target="_blank" rel="noreferrer">{c.site.name}</a></td></tr>)}</tbody></table></div><p className="mt-5 max-w-[68ch] text-sm text-ink-2">This is a guide, not legal advice. Have a property lawyer read the papers before you sign.</p></section>
-      <section aria-labelledby="homes" className="border-t border-line py-8"><h2 id="homes" className="text-[1.7rem]">Homes and prices</h2><p className="mt-1 max-w-[68ch]">KONU has not listed any homes for sale or rent yet, and none of these records gives a price, so the site shows none.</p></section>
+      <section aria-labelledby="homes" className="border-t border-line py-8"><h2 id="homes" className="text-[1.7rem]">Homes and prices</h2><p className="mt-1 max-w-[68ch]">KONU has not listed any homes for sale or rent yet, so every price on the site is a portal’s asking price with its source beside it.</p></section>
     </main></>
   );
 }

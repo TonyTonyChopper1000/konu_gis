@@ -38,12 +38,14 @@ export const DEFAULT_WEIGHTS: Weights = { schools: 2, commute: 2, sunlight: 2, f
 
 /** What the search shows. Real projects come first; homes are shown once KONU has listed some. */
 export type Show = 'projects' | 'homes';
-export const HAS = { plan: 'With a site plan', survey: 'Matched to the survey map', done: 'Completed' } as const;
+export const HAS = { price: 'With a price', plan: 'With a site plan', survey: 'Matched to the survey map', done: 'Completed' } as const;
 export type Has = keyof typeof HAS;
-export const ORDERS = { best: 'Best documented', name: 'Name, A to Z' } as const;
+export const ORDERS = { best: 'Best documented', low: 'Price, low to high', high: 'Price, high to low', name: 'Name, A to Z' } as const;
+/** Most a person wants to pay, in crore. */
+export const BUDGETS = [1.5, 2, 3, 5];
 export type Order = keyof typeof ORDERS;
 export interface SearchState {
-  show: Show; find: string; has: Has[]; order: Order;
+  show: Show; find: string; has: Has[]; order: Order; budget: number | null;
   filters: Filters; sort: Sort; layout: Layout; weights: Weights;
   area: string | null; draw: string | null;
   view: { lng: number; lat: number; zoom: number } | null;
@@ -83,7 +85,7 @@ export function parseSearch(q: URLSearchParams): SearchState {
     // Any home filter in a link means homes, so links shared before projects existed still work.
     show: Object.keys(filtersSchema.shape).some((k) => q.has(k)) ? 'homes' : 'projects',
     find: (q.get('find') ?? '').trim().slice(0, 80), has: (q.get('has') ?? '').split(',').filter((h): h is Has => Object.hasOwn(HAS, h)),
-    order: pick(ORDERS, q.get('order'), 'best'), filters: parseFilters(q),
+    order: pick(ORDERS, q.get('order'), 'best'), budget: BUDGETS.find((b) => String(b) === q.get('budget')) ?? null, filters: parseFilters(q),
     sort: pick(SORTS, q.get('sort'), 'recommended'), layout: pick(LAYOUTS, q.get('layout'), 'split'), weights: parseWeights(q.get('w')),
     draw: draw && decodeRing(draw) ? draw : null,
     area: area && /^[a-z-]{1,40}$/.test(area) ? area : null,
@@ -101,7 +103,7 @@ export const weightsText = (w: Weights) => SCORE_KEYS.map((k) => w[k]).join('-')
 
 export function searchToQuery(s: SearchState): string {
   const q = new URLSearchParams(s.show === 'homes' ? [['mode', s.filters.mode], ...filterEntries(s.filters).filter(([k]) => k !== 'mode')] : []);
-  if (s.show === 'projects') { if (s.find) q.set('find', s.find); if (s.has.length) q.set('has', s.has.join(',')); if (s.order !== 'best') q.set('order', s.order); }
+  if (s.show === 'projects') { if (s.find) q.set('find', s.find); if (s.has.length) q.set('has', s.has.join(',')); if (s.order !== 'best') q.set('order', s.order); if (s.budget) q.set('budget', String(s.budget)); }
   if (s.sort !== 'recommended') q.set('sort', s.sort);
   if (s.layout !== 'split') q.set('layout', s.layout);
   if (weightsText(s.weights) !== weightsText(DEFAULT_WEIGHTS)) q.set('w', weightsText(s.weights));

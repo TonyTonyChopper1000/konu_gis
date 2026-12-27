@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { COST_CONFIG } from '../costs';
 import type { Area, Project } from '../types';
-import { buildRecords, placeOf, type ReraFile } from '../register';
+import { buildRecords, placeOf, type Extras, type ReraFile } from '../register';
 import { closeRing } from '../geo';
 import { readLandCsv } from '../land';
 import { saveLand } from './land';
@@ -43,7 +43,7 @@ export async function migrate(db: Db) {
 
 /** Loads the real projects from data/. Rows are refreshed from the files, so correcting a file and deploying corrects the site. */
 export async function loadProjects(db: Db) {
-  const records = buildRecords(JSON.parse(await file('data/projects.json')) as Project[], JSON.parse(await file('data/rera.json')) as ReraFile);
+  const records = buildRecords(JSON.parse(await file('data/projects.json')) as Project[], JSON.parse(await file('data/rera.json')) as ReraFile, { asking: JSON.parse(await file('data/asking.json')) as Extras['asking'], details: JSON.parse(await file('data/project-details.json')) as Extras['details'] });
   for (let i = 0; i < records.length; i += 400) {
     const rows = records.slice(i, i + 400).map((r) => ({ id: r.id, record: r, search: [r.name, r.builder, placeOf(r), r.village, r.mandal, r.rera?.number, r.survey?.text].filter(Boolean).join(' ').toLowerCase() }));
     await db.query(
