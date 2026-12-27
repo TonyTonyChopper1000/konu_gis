@@ -6,6 +6,7 @@ import { monthOf } from '@/lib/listing-text';
 import { SitePlan } from '../scene/SitePlan';
 import { EnquiryPanel } from './Enquiry';
 import { Gallery } from './Gallery';
+import { Pack } from './Pack';
 import { useKept, type SavedProject } from '@/lib/store';
 import { AskingPrices, Building, FullCost, Living, range } from './Asking';
 import { fullPrice } from '@/lib/format-inr';
@@ -14,9 +15,9 @@ import { placeOf } from '@/lib/register';
 
 /** A real project: its legal record, public facts with their source, and the traced site plan when the builder published one. Never offered for sale. */
 export function ProjectView({ r, p }: { r: ProjectRecord; p: Project | null }) {
-  const [ask, setAsk] = useState(false), [tower, setTower] = useState<string | null>(null), b = p?.layout?.buildings.find((x) => x.id === tower), blocks = p?.layout?.buildings.filter((x) => x.kind !== 'club') ?? [];
+  const [ask, setAsk] = useState<'pack' | 'enquiry' | 'visit' | null>(null), [tower, setTower] = useState<string | null>(null), b = p?.layout?.buildings.find((x) => x.id === tower), blocks = p?.layout?.buildings.filter((x) => x.kind !== 'club') ?? [];
   const sections = [['overview', 'Overview'], ...(p ? [['facts-s', 'Facts']] : []), ...(r.asking ? [['price-s', 'Prices'], ['cost-s', 'Full cost']] : []), ...(r.details?.amenities.length ? [['amenities-s', 'Amenities']] : []), ...(r.details?.travel.length ? [['nearby-s', 'Nearby']] : []), ...(r.details?.specs ? [['build-s', 'Building']] : []), ['legal', 'Legal record'], ['deeds', 'Deed history'], ['checks', 'Checks'], ...(p?.layout ? [['plan-s', 'Site plan']] : [])] as [string, string][];
-  const actions = <div className="grid gap-2 sm:max-lg:grid-cols-3"><button type="button" className="btn btn-main" onClick={() => setAsk(true)}>Ask KONU about it</button><SaveButton p={{ id: r.id, name: r.name, place: placeOf(r) }} />{r.lat !== null && r.lng !== null ? <a className="btn" href={`/search?at=${r.lat.toFixed(5)},${r.lng.toFixed(5)},15.80`}>Show on the map</a> : null}</div>;
+  const actions = <div className="grid gap-2 sm:max-lg:grid-cols-3"><button type="button" className="btn btn-main" onClick={() => setAsk('pack')}>Ask KONU about it</button><SaveButton p={{ id: r.id, name: r.name, place: placeOf(r) }} />{r.lat !== null && r.lng !== null ? <a className="btn" href={`/search?at=${r.lat.toFixed(5)},${r.lng.toFixed(5)},15.80`}>Show on the map</a> : null}</div>;
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-16 lg:px-8" data-testid="project-page">
       <Gallery r={r} p={p} />
@@ -29,13 +30,14 @@ export function ProjectView({ r, p }: { r: ProjectRecord; p: Project | null }) {
         <div className="mt-5 lg:hidden">{actions}</div></header>
       {p ? <section id="facts-s" aria-labelledby="facts" className="scroll-mt-32 border-t border-line py-8"><h2 id="facts" className="text-[1.7rem]">Facts</h2><dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-3">{[...p.facts, ...(r.details?.clubhouse ? [{ label: 'Clubhouse', value: r.details.clubhouse }] : []), ...(r.details?.largest ? [{ label: 'Largest home', value: r.details.largest }] : [])].map((f) => <div key={f.label}><dt className="text-sm text-ink-2">{f.label}</dt><dd className="font-semibold break-words">{f.value}</dd></div>)}</dl><p className="mt-6 max-w-[68ch] text-sm text-ink-2">Source: <a className="underline" href={p.source.url} target="_blank" rel="noreferrer">{p.source.name}<ExternalLink size={12} className="ml-1 inline" aria-hidden /></a>, checked {monthOf(p.checked)}.</p></section> : null}
       {r.asking ? <><AskingPrices a={r.asking} /><FullCost a={r.asking} building={r.status !== 'Completed'} /></> : null}{r.details ? <><Living d={r.details} r={r} /><Building d={r.details} r={r} /></> : null}
-      <LegalRecord r={r} onAsk={() => setAsk(true)} />
+      <LegalRecord r={r} onAsk={() => setAsk('enquiry')} />
       {p?.layout ? <>
         <section id="plan-s" aria-labelledby="plan" className="scroll-mt-32 border-t border-line py-8"><h2 id="plan" className="text-[1.7rem]">How the site is laid out</h2><p className="mt-1 max-w-[68ch] text-ink-2">Traced from the builder&apos;s published master plan. Positions are close, not surveyed. Tap a tower.</p>
           <div className="mt-5 grid gap-6 xl:grid-cols-[minmax(0,1fr)_220px]"><div className="h-[min(70dvh,640px)] rounded-card bg-sunk p-2"><SitePlan layout={p.layout} name={p.name} selected={tower ?? undefined} onSelect={setTower} /></div><div>{b ? <div className="card pop p-5" key={b.id}><h3 className="text-2xl">{b.name}</h3><p>{b.kind === 'club' ? 'Clubhouse' : b.floors ? `${b.floors} floors, about ${Math.round(b.height)} m tall` : 'Floors not published'}</p></div> : null}<ul className="mt-4 grid grid-cols-2 gap-x-4 text-sm">{p.layout.buildings.map((x) => <li key={x.id}><button type="button" className={`min-h-11 w-full border-b border-line text-left ${x.id === tower ? 'font-semibold text-accent' : ''}`} aria-pressed={x.id === tower} onClick={() => setTower(x.id)}>{x.name}</button></li>)}</ul><p className="mt-4 text-sm text-ink-2">{blocks.length} {blocks.length === 1 ? 'tower' : 'towers'}{p.layout.pools.length ? ', with a pool' : ''} on the plan.</p></div></div></section></>
         : p ? <section className="border-t border-line py-8"><h2 className="text-[1.7rem]">How the site is laid out</h2><p className="mt-2 max-w-[64ch] text-ink-2">We have not found an official plan for this project that is clear enough to trace, so there is no layout here.</p></section> : null}
-      </div><aside className="max-lg:hidden"><div className="card sticky top-[calc(var(--bar,0px)+72px)] my-8 p-6"><h2 className="text-xl">Interested in this project?</h2><p className="mt-1 text-sm text-ink-2">Ask KONU to check a record or arrange a site visit.</p><div className="mt-4">{actions}</div></div></aside></div>
-      <EnquiryPanel open={ask} onClose={() => setAsk(false)} start="enquiry" subject={{ kind: 'project', id: r.id, name: r.name }} />
+      </div><aside className="max-lg:hidden"><div className="card sticky top-[calc(var(--bar,0px)+72px)] my-8 p-6"><h2 className="text-xl">Interested in this project?</h2><p className="mt-1 text-sm text-ink-2">See every picture, price and record together, then ask a question or arrange a visit.</p><div className="mt-4">{actions}</div></div></aside></div>
+      <Pack r={r} p={p} open={ask === 'pack'} onClose={() => setAsk((now) => (now === 'pack' ? null : now))} onAsk={setAsk} />
+      <EnquiryPanel open={ask === 'enquiry' || ask === 'visit'} onClose={() => setAsk(null)} start={ask === 'visit' ? 'visit' : 'enquiry'} subject={{ kind: 'project', id: r.id, name: r.name }} />
     </div>
   );
 }

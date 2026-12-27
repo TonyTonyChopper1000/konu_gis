@@ -11,7 +11,7 @@ interface Shot { id: string; title: string; credit: ReactNode; pic: (big: boolea
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const link = (href: string, t: string) => <a className="underline" href={href} target="_blank" rel="noreferrer">{t}</a>;
 
-function shotsOf(r: ProjectRecord, p: Project | null): Shot[] {
+export function shotsOf(r: ProjectRecord, p: Project | null): Shot[] {
   const at: LngLat | null = r.lng !== null && r.lat !== null ? [r.lng, r.lat] : null, land = r.parcels.slice(0, 40).map((x) => x.ring);
   const above = (id: string, title: string, zoom?: number): Shot => ({ id, title, credit: IMAGERY_CREDIT, pic: (big) => <Aerial at={at!} land={land} zoom={zoom} sharp={big} label={`${r.name}: ${title.toLowerCase()}`} /> });
   const photos = ((pictures as Record<string, Picture[]>)[r.id] ?? []).map((x): Shot => ({ id: x.src, title: x.title, credit: <>Photo: {link(x.page, x.by)}, {link(x.licenceUrl, x.licence)}</>, pic: (big) => big && x.wide ? <Look src={x.src} title={x.title} /> : <img src={big ? x.src : x.src.replace('.webp', '-s.webp')} alt={x.title} loading="lazy" decoding="async" className={`h-full w-full ${big ? 'object-contain' : 'object-cover'}`} /> }));
@@ -30,7 +30,7 @@ function Look({ src, title }: { src: string; title: string }) {
       <label className="absolute inset-x-0 bottom-3 mx-auto flex w-[min(320px,80%)] items-center gap-3 rounded-full bg-card/95 px-4 py-1 text-sm font-medium"><span className="flex-none">Look around</span><input type="range" className="range" min={0} max={100} value={Math.round(at)} onChange={(e) => setAt(Number(e.target.value))} onKeyDown={(e) => e.stopPropagation()} aria-label="Look left and right" /></label></div>);
 }
 /** Nothing is asked of YouTube until someone presses play. */
-function Film({ id, title }: { id: string; title: string }) {
+export function Film({ id, title }: { id: string; title: string }) {
   const [on, setOn] = useState(false);
   return on ? <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <button type="button" className="grid h-full w-full place-content-center justify-items-center gap-3 bg-accent text-on-accent" onClick={() => setOn(true)}><Play size={56} fill="currentColor" aria-hidden /><span className="text-lg font-semibold">Play the video</span></button>;
 }
@@ -55,7 +55,7 @@ export function Gallery({ r, p }: { r: ProjectRecord; p: Project | null }) {
     </section>
   );
 }
-function Viewer({ shots, start, name, onClose }: { shots: Shot[]; start: number; name: string; onClose: () => void }) {
+export function Viewer({ shots, start, name, onClose }: { shots: Shot[]; start: number; name: string; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null), track = useRef<HTMLDivElement>(null), thumbs = useRef<HTMLDivElement>(null), [at, setAt] = useState(start), s = shots[at]!;
   useEffect(() => { const d = box.current!; d.showModal(); track.current?.scrollTo({ left: start * track.current.clientWidth, behavior: 'instant' }); return () => d.close(); }, [start]);
   useEffect(() => { thumbs.current?.children[at]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm() ? 'auto' : 'smooth' }); }, [at]);

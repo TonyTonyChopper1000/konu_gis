@@ -67,3 +67,7 @@ test('the demo project has something real in every section, and nothing in 3D', 
   const emi = page.getByTestId('emi'), was = await emi.innerText(); await page.getByRole('button', { name: '4 BHK, 4,197 sq ft' }).click(); await expect(emi).not.toHaveText(was); await expect(page.getByTestId('deeds')).toContainText('No deeds loaded'); await expect(page.locator('canvas')).toHaveCount(0); expect(await page.getByTestId('project-page').innerText()).not.toMatch(/3D/);
   await page.goto('/search'); await expect(page.getByTestId('map')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); await expect(page.getByRole('button', { name: /3D/ })).toHaveCount(0);
 });
+test('Ask KONU opens everything on the project, then the question form', async ({ page }) => {
+  await page.goto('/project/my-home-vyoma'); await page.getByRole('button', { name: 'Ask KONU about it' }).filter({ visible: true }).click(); const k = page.getByTestId('pack'); for (const t of ['₹2.97 Cr to ₹4.78 Cr', 'Play the video', '22.34 acres', 'P02400010883', 'Continental Hospitals', 'Square Yards']) await expect(k).toContainText(t);
+  await k.getByRole('button', { name: /^Open picture/ }).first().click(); await expect(page.getByTestId('viewer')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.getByTestId('viewer')).toHaveCount(0); await expect(k).toBeVisible(); await page.getByRole('button', { name: 'Ask a question' }).click(); await expect(page.getByTestId('enquiry')).toContainText('My Home Vyoma'); await expect(k).toHaveCount(0);
+});
