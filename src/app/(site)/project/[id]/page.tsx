@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: PageProps<'/project/[id]'>): 
   const r = await one((await params).id); if (!r) return { title: 'Project not found' };
   return { title: `${r.name}, ${placeOf(r)}: legal record and facts`, description: [r.builder ?? 'Registered with TG RERA', r.rera && `RERA ${r.rera.number}`, r.survey && `Survey ${r.survey.text}`].filter(Boolean).join('. ').slice(0, 200) + '. For information only.', alternates: { canonical: `/project/${r.id}` } };
 }
-export default async function Page({ params }: PageProps<'/project/[id]'>) {
-  const r = await one((await params).id); if (!r) notFound();
+export default async function Page({ params, searchParams }: PageProps<'/project/[id]'>) {
+  const r = await one((await params).id); if (!r) notFound(); const q = await searchParams;
   const data = { '@context': 'https://schema.org', '@type': 'ApartmentComplex', name: r.name, url: `${siteUrl}/project/${r.id}`, address: { '@type': 'PostalAddress', addressLocality: r.locality ?? r.village ?? r.mandal, addressRegion: 'Telangana', addressCountry: 'IN' }, ...(r.lat !== null ? { geo: { '@type': 'GeoCoordinates', latitude: r.lat, longitude: r.lng } } : {}) };
-  return <>{r.builder ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} /> : null}<PageHead /><main className="[--bar:56px]"><ProjectView r={plain(r)} p={projects.find((p) => p.id === r.id) ?? null} /></main></>;
+  return <>{r.builder ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} /> : null}<PageHead /><main className="[--bar:56px]"><ProjectView r={plain(r)} p={projects.find((p) => p.id === r.id) ?? null} scene={typeof q.scene === 'string' ? q.scene : null} /></main></>;
 }

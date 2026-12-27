@@ -225,3 +225,7 @@ scripts/parquet_to_geojson.py  Parquet -> GeoJSON, for sharing (any of the files
   before relying on it in a commercial product: Esri may require an account.
 - **Project pages.** `data/nearby.json` comes from `node scripts/build-nearby.mjs <date>`; `data/project-more.json` holds
   facts typed in from the builder's page; `data/pictures.json` lists photos with their photographer and licence. Add only pictures we may use.
+
+## 3D view
+
+Project pages with a traced plan and published floor counts have a "3D view" section. It loads only when someone presses "Open the site in 3D"; pictures always come first. The model is ours, not the builder's, and the page says so. The map stays flat.

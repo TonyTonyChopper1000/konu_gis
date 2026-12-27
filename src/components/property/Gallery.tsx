@@ -9,6 +9,7 @@ import { SitePlan } from '../scene/SitePlan';
 interface Picture { src: string; title: string; by: string; licence: string; licenceUrl: string; page: string; /** A panorama to drag from side to side. */ wide?: boolean }
 interface Shot { id: string; title: string; credit: ReactNode; pic: (big: boolean) => ReactNode; plain?: boolean }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const filmNote = (f: { filmed?: boolean }) => (f.filmed ? 'Filmed at the site.' : 'Artist’s views, not photos.');
 const link = (href: string, t: string) => <a className="underline" href={href} target="_blank" rel="noreferrer">{t}</a>;
 
 export function shotsOf(r: ProjectRecord, p: Project | null): Shot[] {
@@ -16,14 +17,14 @@ export function shotsOf(r: ProjectRecord, p: Project | null): Shot[] {
   const above = (id: string, title: string, zoom?: number): Shot => ({ id, title, credit: IMAGERY_CREDIT, pic: (big) => <Aerial at={at!} land={land} zoom={zoom} sharp={big} label={`${r.name}: ${title.toLowerCase()}`} /> });
   const photos = ((pictures as Record<string, Picture[]>)[r.id] ?? []).map((x): Shot => ({ id: x.src, title: x.title, credit: <>Photo: {link(x.page, x.by)}, {link(x.licenceUrl, x.licence)}, resized</>, pic: (big) => big && x.wide ? <Look src={x.src} title={x.title} /> : <img src={big ? x.src : x.src.replace('.webp', '-s.webp')} alt={x.title} loading="lazy" decoding="async" className={`h-full w-full ${big ? 'object-contain' : 'object-cover'}`} /> }));
   const views = at ? [above('site', land.length ? 'The land from above, survey parcels outlined' : 'The land from above'), above('close', 'Closer, over the site', 18), above('streets', 'The streets around it', 15), above('city', 'Where it sits in the city', 12)] : [];
-  const film = r.details?.video, video: Shot[] = film ? [{ id: 'video', title: 'Watch the builder’s video', credit: <>{film.title}. Video by {film.by}, on {link(`https://www.youtube.com/watch?v=${film.id}`, 'YouTube')}. Artist’s views, not photos.</>, pic: (big) => (big ? <Film id={film.id} title={film.title} /> : <span className="grid h-full place-items-center bg-accent text-on-accent"><Play size={34} fill="currentColor" /></span>) }] : [];
+  const video: Shot[] = (r.details?.videos ?? []).map((film) => ({ id: `video-${film.id}`, title: film.title, credit: <>Video by {film.by}, on {link(`https://www.youtube.com/watch?v=${film.id}`, 'YouTube')}. {filmNote(film)}</>, pic: (big) => (big ? <Film id={film.id} title={film.title} /> : <span className="grid h-full place-items-center bg-accent-soft"><PlayDot /></span>) }));
   const plan: Shot[] = p?.layout ? [{ id: 'plan', title: 'Site plan, traced from the builder’s master plan', credit: <>Drawn by KONU from {link(p.source.url, 'the builder’s plan')}</>, plain: true, pic: () => <SitePlan layout={p.layout!} name={p.name} /> }] : [];
   return [...views.slice(0, 1), ...photos, ...plan, ...video, ...views.slice(1)];
 }
 /** One line under any group of pictures: whose they are, and that area photos are not the project. */
 export function Credits({ id }: { id: string }) {
   const own = (pictures as Record<string, Picture[]>)[id] ?? [], who = [...new Map(own.map((x) => [x.by, x])).values()];
-  return <>{who.length ? <>Tower photos show the area, not this project. Photos: {who.map((x) => <span key={x.by}>{link(x.page, x.by)}, {link(x.licenceUrl, x.licence)}. </span>)}</> : null}{IMAGERY_CREDIT}</>;
+  return <>{who.length ? <>Area photos are of places nearby, not this project. Photos: {who.map((x) => <span key={x.by}>{link(x.page, x.by)}, {link(x.licenceUrl, x.licence)}. </span>)}</> : null}{IMAGERY_CREDIT}</>;
 }
 /** A panorama taller than the box is wide: drag it, or use the slider, to look left and right. */
 function Look({ src, title }: { src: string; title: string }) {
@@ -34,10 +35,11 @@ function Look({ src, title }: { src: string; title: string }) {
       <img src={src} alt={title} draggable={false} className="absolute top-0 h-full max-w-none select-none object-cover" style={{ left: `${at}%`, transform: `translateX(-${at}%)`, minWidth: '100%' }} />
       <label className="absolute inset-x-0 bottom-3 mx-auto flex w-[min(320px,80%)] items-center gap-3 rounded-full bg-card/95 px-4 py-1 text-sm font-medium"><span className="flex-none">Look around</span><input type="range" className="range" min={0} max={100} value={Math.round(at)} onChange={(e) => setAt(Number(e.target.value))} onKeyDown={(e) => e.stopPropagation()} aria-label="Look left and right" /></label></div>);
 }
+const PlayDot = () => <span className="grid size-16 place-items-center rounded-full bg-accent text-on-accent shadow-float"><Play size={26} fill="currentColor" className="translate-x-0.5" aria-hidden /></span>;
 /** Nothing is asked of YouTube until someone presses play. */
 export function Film({ id, title }: { id: string; title: string }) {
   const [on, setOn] = useState(false);
-  return on ? <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <button type="button" className="grid h-full w-full place-content-center justify-items-center gap-3 bg-accent text-on-accent" onClick={() => setOn(true)}><Play size={56} fill="currentColor" aria-hidden /><span className="text-lg font-semibold">Play the video</span></button>;
+  return on ? <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <button type="button" className="grid h-full w-full place-content-center justify-items-center gap-3 bg-accent-soft" onClick={() => setOn(true)}><PlayDot /><span className="font-semibold">Play the video</span></button>;
 }
 /** Widths repeat big, small pair, tall, so the strip never reads as a row of equal boxes. */
 const SPAN = ['row-span-2 w-[min(84vw,640px)]', 'w-[min(58vw,300px)]', 'w-[min(58vw,300px)]', 'row-span-2 w-[min(70vw,360px)]', 'w-[min(66vw,380px)]', 'w-[min(66vw,380px)]'];
@@ -55,7 +57,7 @@ export function Gallery({ r, p }: { r: ProjectRecord; p: Project | null }) {
         <li key={s.id} className={`snap-start ${i === shots.length - 1 && !SPAN[i % 6]!.includes('row-span') && [1, 4].includes(i % 6) ? 'row-span-2 w-[min(70vw,380px)]' : SPAN[i % 6]}`}>
           <button type="button" className={`group relative block h-full w-full overflow-hidden rounded-card bg-sunk ${s.plain ? 'p-2 pb-9' : ''}`} onClick={() => setOpen(i)} aria-label={`Open picture ${i + 1} of ${shots.length}: ${s.title}`}><span className="block h-full w-full" aria-hidden>{s.pic(false)}</span><span className="absolute bottom-2 left-2 max-w-[calc(100%-16px)] truncate rounded-lg bg-card/95 px-2.5 py-1 text-left text-[13px] font-medium group-hover:text-accent">{s.title}</span></button></li>))}</ul>
         {[-1, 1].map((d) => (d < 0 ? edge.start : edge.end) ? null : <button key={d} type="button" onClick={() => go(d)} aria-label={d < 0 ? 'Earlier pictures' : 'More pictures'} className={`absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-card shadow-lift max-lg:hidden ${d < 0 ? 'left-2' : 'right-2'}`}>{d < 0 ? <ChevronLeft size={20} aria-hidden /> : <ChevronRight size={20} aria-hidden />}</button>)}</div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1"><button type="button" className="btn" onClick={() => setOpen(0)}><Images size={17} aria-hidden />All {shots.length} pictures</button>{r.lat !== null && r.lng !== null ? <a className="btn" href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${r.lat},${r.lng}`} target="_blank" rel="noreferrer">360° street view on Google<ExternalLink size={15} aria-hidden /></a> : null}<p className="text-[13px] text-ink-2"><Credits id={r.id} /></p></div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1"><button type="button" className="btn" onClick={() => setOpen(0)}><Images size={17} aria-hidden />All {shots.length} pictures</button>{r.lat !== null && r.lng !== null ? <a className="btn" href={`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${r.lat},${r.lng}`} target="_blank" rel="noreferrer"><span>360° street view<span className="max-sm:sr-only"> on Google</span></span><ExternalLink size={15} aria-hidden /></a> : null}<p className="text-[13px] text-ink-2"><Credits id={r.id} /></p></div>
       {open !== null ? <Viewer shots={shots} start={open} name={r.name} onClose={() => setOpen(null)} /> : null}
     </section>
   );

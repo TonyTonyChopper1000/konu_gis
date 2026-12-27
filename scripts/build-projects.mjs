@@ -108,7 +108,7 @@ const P = [
   {
     id: 'my-home-nishada', village: 'Kokapet', name: 'My Home Nishada', locality: 'Neopolis, Kokapet', at: [78.3056523, 17.4051503], slug: 'my-home-nishada',
     acres: 16.68, towers: 8, units: 1398, bhk: '3 and 4 BHK', rera: 'P02400004696', permit: '5/SKP/PLG/HMDA/2022', openSpace: '80%', status: 'Under construction',
-    note: 'The builder does not state the number of floors, so the plan is flat and there is no 3D model.',
+    note: 'The builder does not state the number of floors, so we show only the site plan.',
     trace: { north: 'up', shape: 'corners', noHeights: true,
       boundary: [[262,58],[520,112],[700,165],[1170,238],[1085,345],[1010,445],[920,560],[895,640],[850,770],[838,910],[620,862],[400,805],[125,775],[165,590],[200,400],[240,170]],
       towers: [[1,277,658,125,160],[2,552,693,145,150],[3,743,747,143,150],[4,328,446,143,152],[5,784,544,132,152],[6,360,226,124,157],[7,553,301,137,147],[8,909,337,132,155]],
