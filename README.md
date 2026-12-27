@@ -10,10 +10,9 @@ The list, the count and the pins always describe the same places: the ones on th
 | `/project/<id>` | A real project, for information only: facts, legal record, survey parcels, papers to check, site layout. `<id>` is a name or a RERA number |
 | `/sources` | Where every record comes from, when it was read, what is missing and how to check it |
 | `/homes/<area>` | The projects in one locality |
-| `/parcels` | The survey parcel explorer, unchanged. Its notes are further down |
 
 **Everything shown is real.** Every fact about a project has a source and a date, and none is offered for sale. There are
-no homes for sale or rent yet, so Buy, Rent, Ask and Saved stay hidden until the `listings` table has a row.
+no homes for sale or rent yet, so Buy, Rent and Ask stay hidden until the `listings` table has a row.
 `tests/fixtures/homes.ts` makes homes up for the browser tests only; every build deletes rows marked `is_demo`.
 
 ## The real records
@@ -22,6 +21,8 @@ no homes for sale or rent yet, so Buy, Rent, Ask and Saved stay hidden until the
 | --- | --- | --- |
 | TG RERA public project map, 1,055 registered projects | `data/rera.json` | `python3 scripts/build-rera.py <map.json> <date read>` (needs `pyarrow`) |
 | My Home Constructions project pages, 17 projects | `data/projects.json` | `node scripts/build-projects.mjs` |
+| Asking prices on Square Yards and NoBroker, 14 projects | `data/asking.json` | by hand from each page, with its month |
+| Amenities and travel times from the builder’s pages | `data/project-details.json` | `python3 -I scripts/build-details.py <folder> <date> <out>` |
 | Bhu Naksha parcels from TGRAC | `public/data/parcels` | see "Rebuilding the data" below |
 
 `map.json` is the project list the public RERA map page loads. To refresh, save it again, run the script with the new
@@ -29,6 +30,20 @@ date, run the tests and deploy.
 
 Bhu Bharati (owners, pahani), encumbrance certificates, the prohibited list, RERA certificates and court cases are **not**
 in the app. Those sites refuse automatic requests or ask a person to read a picture. Each project page gives the steps.
+
+## Deed history
+
+`land_documents` holds one row per registered document for a piece of land, and each project page shows them oldest
+first, with missing links and years nobody searched. It starts empty: nothing is filled in without a paper behind it.
+
+```
+npm run land:sheet -- land-sheet.csv    # one row per project, with its survey numbers, ready to fill in
+npm run land:load -- land-sheet.csv     # checks every row and saves to DATABASE_URL, or saves nothing
+```
+
+One row is one document; copy the row to add more. Dates are written 2009-04-30. Leave `kind` empty on rows not filled
+in. **Never commit a filled sheet**: it names private people and this repository is public. The site does not show
+names, amounts or notes.
 
 ## Run it
 
@@ -62,9 +77,10 @@ The design rules, data rules and what is not finished are in [docs/property-sear
 
 ---
 
-# Telangana survey parcel map (`/parcels`)
+# The survey parcel data
 
-A full-screen map for finding and viewing survey parcels anywhere in Telangana.
+The search map draws these parcels itself. The separate survey map that used to be at `/parcels` has been removed, and
+that address now leads to `/search`. The notes below on that page's own screens are history; the data notes still apply.
 
 - **Search any village** by name, or choose **District → Mandal → Village → Survey
   number**. The parcels of the chosen mandal or village are drawn and tinted; a chosen
@@ -181,19 +197,9 @@ python scripts/build-parquet.py public/data
 ## Project layout
 
 ```
-src/parcels/App.jsx      filter state, what is highlighted, where the camera goes
-src/parcels/components/
-  MapView.jsx            the map, parcel layers, loading by village, popup
-  FilterPanel.jsx        village search, the four filters, summary and colour key
-  Combobox.jsx           type-to-filter select used by the search and filters
-  ParcelCard.jsx         parcel details (popup card, or bottom sheet on a phone)
-  MapTools.jsx           Streets / Satellite / 3D
-  StatusPill.jsx         the hint at the bottom of the map
 src/parcels/lib/
   data.js                reads index.json and the Parquet files, with a cache
   geo.js                 area, centre, bounds, number formats
-  basemap.js             basemap style and parcel colours
-src/parcels/styles.css   design tokens and all styles
 scripts/build-data.pl    CSV -> index.json + per-village JSON
 scripts/build-parquet.py per-village JSON -> one Parquet file per district
 scripts/build-ghmc.py    GHMC town survey + ORR CSVs -> public/data/ghmc/
@@ -212,8 +218,8 @@ scripts/parquet_to_geojson.py  Parquet -> GeoJSON, for sharing (any of the files
   `Warangal Urban`, and there are stray `Warangal` (263 parcels) and `Hyderabad`
   (1 parcel) labels.
 - **Basemap services.** Streets tiles and fonts come from OpenFreeMap (OpenStreetMap
-  data); satellite imagery from Esri World Imagery. Both are loaded from their public
+  data); satellite imagery, on the map and in the pictures on project cards, from Esri World Imagery. Both are loaded from their public
   servers at run time, so the map needs an internet connection. Check Esri's terms
-  before using the satellite layer in a public or commercial product.
+  before relying on it in a commercial product: Esri may require an account.
 - **3D** tilts the camera; the streets basemap shows buildings with height where
   OpenStreetMap has them. There is no terrain relief.

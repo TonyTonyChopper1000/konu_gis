@@ -17,5 +17,5 @@ export async function generateMetadata({ params }: PageProps<'/project/[id]'>): 
 export default async function Page({ params, searchParams }: PageProps<'/project/[id]'>) {
   const r = await one((await params).id); if (!r) notFound(); const q = await searchParams;
   const data = { '@context': 'https://schema.org', '@type': 'ApartmentComplex', name: r.name, url: `${siteUrl}/project/${r.id}`, address: { '@type': 'PostalAddress', addressLocality: r.locality ?? r.village ?? r.mandal, addressRegion: 'Telangana', addressCountry: 'IN' }, ...(r.lat !== null ? { geo: { '@type': 'GeoCoordinates', latitude: r.lat, longitude: r.lng } } : {}) };
-  return <>{r.builder ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} /> : null}<PageHead /><main><ProjectView r={r} p={projects.find((p) => p.id === r.id) ?? null} scene={typeof q.scene === 'string' ? q.scene : null} /></main></>;
+  return <>{r.builder ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} /> : null}<PageHead /><main className="[--bar:56px]"><ProjectView r={r} p={projects.find((p) => p.id === r.id) ?? null} scene={typeof q.scene === 'string' ? q.scene : null} /></main></>;
 }

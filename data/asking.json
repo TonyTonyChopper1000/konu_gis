@@ -1,0 +1,231 @@
+{
+ "my-home-akrida": {
+  "low": 11600000,
+  "high": 18800000,
+  "perSqft": 8300,
+  "possession": "2028-12",
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-akrida/238930/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-ankura": {
+  "low": 74800000,
+  "high": 96200000,
+  "perSqft": null,
+  "possession": null,
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-ankura/10723/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-apas": {
+  "low": 28000000,
+  "high": 42100000,
+  "perSqft": 10900,
+  "possession": "2028-08",
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-apas/230371/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-avali": {
+  "low": 22200000,
+  "high": 31400000,
+  "perSqft": 8700,
+  "possession": "2028-04",
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-avali/225610/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-avatar": {
+  "low": 16300000,
+  "high": 22700000,
+  "perSqft": 12400,
+  "possession": null,
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-avatar/12798/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-12",
+  "also": []
+ },
+ "my-home-bhooja": {
+  "low": 54500000,
+  "high": 85500000,
+  "perSqft": null,
+  "possession": null,
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-bhooja/12797/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-krishe": {
+  "low": 16300000,
+  "high": 35600000,
+  "perSqft": 12800,
+  "possession": null,
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-krishe/106367/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-12",
+  "also": []
+ },
+ "my-home-raka": {
+  "low": 24600000,
+  "high": 35100000,
+  "perSqft": 12500,
+  "possession": null,
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-raka/150721/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-09",
+  "also": []
+ },
+ "my-home-sayuk": {
+  "low": 15000000,
+  "high": 25000000,
+  "perSqft": 11050,
+  "possession": null,
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-sayuk/159222/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-tarkshya": {
+  "low": 25600000,
+  "high": 29300000,
+  "perSqft": 13100,
+  "possession": null,
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-tarkshya/100478/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-tridasa": {
+  "low": 13700000,
+  "high": 20100000,
+  "perSqft": 10900,
+  "possession": null,
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-tridasa/102266/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-udyan": {
+  "low": 10400000,
+  "high": 22400000,
+  "perSqft": 7699,
+  "possession": "2031-02",
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-udyan/343503/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-vipina": {
+  "low": 10600000,
+  "high": 17400000,
+  "perSqft": 8000,
+  "possession": "2028-01",
+  "homes": [],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-vipina/222699/project",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-11",
+  "also": []
+ },
+ "my-home-vyoma": {
+  "low": 29700000,
+  "high": 47800000,
+  "perSqft": 11399,
+  "possession": "2031-02",
+  "homes": [
+   {
+    "type": "3 BHK",
+    "sqft": 2606,
+    "price": 29700000
+   },
+   {
+    "type": "3 BHK",
+    "sqft": 3195,
+    "price": 36400000
+   },
+   {
+    "type": "4 BHK",
+    "sqft": 3285,
+    "price": 37400000
+   },
+   {
+    "type": "4 BHK",
+    "sqft": 4197,
+    "price": 47800000
+   }
+  ],
+  "source": {
+   "name": "Square Yards",
+   "url": "https://www.squareyards.com/my-home-vyoma-nanakramguda-hyderabad-npd-344203",
+   "checked": "2026-12-27"
+  },
+  "updated": "2026-09",
+  "also": [
+   {
+    "low": 29400000,
+    "high": 37664001,
+    "perSqft": 10947,
+    "updated": "2026-12",
+    "source": {
+     "name": "NoBroker",
+     "url": "https://www.nobroker.in/flats-for-sale-in-myhome-vyoma-nanakaramguda-hyderabad-prjtl",
+     "checked": "2026-12-27"
+    }
+   }
+  ]
+ }
+}

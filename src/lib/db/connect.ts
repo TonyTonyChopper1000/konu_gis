@@ -2,8 +2,10 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { COST_CONFIG } from '../costs';
 import type { Area, Project } from '../types';
-import { buildRecords, placeOf, type ReraFile } from '../register';
+import { buildRecords, placeOf, type Extras, type ReraFile } from '../register';
 import { closeRing } from '../geo';
+import { readLandCsv } from '../land';
+import { saveLand } from './land';
 
 export interface Db {
   query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]>;
@@ -41,7 +43,7 @@ export async function migrate(db: Db) {
 
 /** Loads the real projects from data/. Rows are refreshed from the files, so correcting a file and deploying corrects the site. */
 export async function loadProjects(db: Db) {
-  const records = buildRecords(JSON.parse(await file('data/projects.json')) as Project[], JSON.parse(await file('data/rera.json')) as ReraFile);
+  const records = buildRecords(JSON.parse(await file('data/projects.json')) as Project[], JSON.parse(await file('data/rera.json')) as ReraFile, { asking: JSON.parse(await file('data/asking.json')) as Extras['asking'], details: JSON.parse(await file('data/project-details.json')) as Extras['details'] });
   for (let i = 0; i < records.length; i += 400) {
     const rows = records.slice(i, i + 400).map((r) => ({ id: r.id, record: r, search: [r.name, r.builder, placeOf(r), r.village, r.mandal, r.rera?.number, r.survey?.text].filter(Boolean).join(' ').toLowerCase() }));
     await db.query(
@@ -91,7 +93,8 @@ export async function connect(options: { url?: string } = {}): Promise<Db> {
   await migrate(db);
   await loadProjects(db);
   await loadBasics(db);
-  // Only the browser tests set this, to a file made by tests/fixtures/write.ts.
+  // Only the browser tests set these, to files made by tests/fixtures/write.ts.
   if (process.env.TEST_HOMES) await loadListings(db, JSON.parse(await readFile(/* turbopackIgnore: true */ process.env.TEST_HOMES, 'utf8')));
+  if (process.env.TEST_LAND) await saveLand(db, readLandCsv(await readFile(/* turbopackIgnore: true */ process.env.TEST_LAND, 'utf8')).rows);
   return db;
 }

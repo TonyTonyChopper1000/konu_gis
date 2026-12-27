@@ -22,9 +22,9 @@ test('without WebGL the scene shows pictures and says why', async ({ page }) => 
 test('a real project shows its plan, facts and source, and no price', async ({ page }) => {
   await page.goto('/project/my-home-vyoma'); await expect(page.getByRole('button', { name: /^Tower 5,/ })).toBeVisible(); await page.getByRole('button', { name: /^Tower 5,/ }).press('Enter'); await expect(page.getByRole('heading', { name: 'Tower 5' })).toBeVisible(); expect(await page.getByTestId('project-page').innerText()).not.toContain('₹'); await expect(page.getByText(/^Source:/).first()).toBeVisible();
 });
-test('unknown addresses are not found, and the parcel explorer still works', async ({ page, request }) => {
+test('unknown addresses are not found, and the old survey page leads to the one map', async ({ page, request }) => {
   for (const u of ['/property/NOPE-1', '/project/nope', '/homes/nope']) expect((await request.get(u)).status()).toBe(404); expect((await request.get('/api/search?bounds=1,2')).status()).toBe(400); expect((await request.get('/api/nope')).status()).toBe(404); expect((await request.get('/api/ask')).status()).toBe(405);
-  await page.goto('/parcels'); await expect(page.getByRole('combobox').first()).toBeVisible();
+  await page.goto('/parcels'); await expect(page).toHaveURL(/\/search/);
 });
 test('a project page separates what is on record from what nobody has checked', async ({ page, request }) => {
   await page.goto('/project/my-home-bhooja'); const legal = page.getByTestId('legal'); await expect(legal).toContainText('83/1'); await expect(legal.locator('[data-finding=none]').first()).toContainText('No number found'); await expect(legal.locator('[data-finding=differs]')).toContainText('do not line up');

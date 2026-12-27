@@ -10,7 +10,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   devIndicators: false,
-  async redirects() { return [{ source: '/', destination: '/search', permanent: false }]; },
+  async redirects() { return [{ source: '/', destination: '/search', permanent: false }, { source: '/parcels', destination: '/search', permanent: true }]; },
   async headers() {
     return [{
       source: '/(.*)',
