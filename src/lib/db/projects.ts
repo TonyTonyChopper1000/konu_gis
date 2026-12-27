@@ -29,7 +29,7 @@ export async function findProjects(db: Db, q: ProjectQuery): Promise<ProjectsRes
       (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'lng', st_x(geom), 'lat', st_y(geom), 'price', price)), '[]') from hits where geom is not null) as points`, values);
   return { total: row!.total, unplaced: row!.unplaced, items: row!.items.map(toProjectCard), points: row!.points };
 }
-const toProjectCard = (r: ProjectRecord): ProjectCard => ({ id: r.id, name: r.name, builder: r.builder, place: placeOf(r), status: r.status, rera: r.rera?.number ?? null, survey: r.survey?.text ?? null, position: r.position, hasPlan: r.hasPlan, lng: r.lng, lat: r.lat, homeTypes: r.homeTypes, price: r.asking && { low: r.asking.low, high: r.asking.high, source: r.asking.source.name, updated: r.asking.updated }, land: r.parcels.slice(0, 6).map((p) => p.ring) });
+const toProjectCard = (r: ProjectRecord): ProjectCard => ({ id: r.id, name: r.name, builder: r.builder, place: placeOf(r), status: r.status, rera: r.rera?.number ?? null, survey: r.survey?.text ?? null, position: r.position, hasPlan: r.hasPlan, lng: r.lng, lat: r.lat, homeTypes: r.homeTypes, price: r.asking && { low: r.asking.low, high: r.asking.high, updated: r.asking.updated }, land: r.parcels.slice(0, 6).map((p) => p.ring) });
 
 export async function getRecord(db: Db, id: string): Promise<ProjectRecord | null> { return (await db.query<{ record: ProjectRecord }>('select record from konu.projects where id = $1', [id]))[0]?.record ?? null; }
 export const projectIds = async (db: Db) => (await db.query<{ id: string }>('select id from konu.projects order by id')).map((x) => x.id);

@@ -1,0 +1,414 @@
+{
+ "my-home-vyoma": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["The Shri Ram Universal School", 0.4],
+   ["Keystone International School", 0.6],
+   ["Nanakramguda Govt primary school", 0.6],
+   ["The Gaudium School", 0.9],
+   ["Oakridge International School", 1.4]
+  ],
+  "hospitals": [
+   ["Sankaraya Eye Hospital", 1.4],
+   ["Continental Hospitals", 1.5],
+   ["PACIFIC CLINICS (A Unit of Pacific Hospitals Pvt Ltd.)", 2.1],
+   ["AMVI Hospital", 2.2],
+   ["Care Hospitals", 2.7]
+  ],
+  "shops": [
+   ["Ratnadeep", 0.5],
+   ["Ratnadeep Supermarket", 1.3],
+   ["Ratndeep", 1.4],
+   ["Balaji Grand", 2.5],
+   ["Sampoorna", 2.7]
+  ],
+  "stations": [
+   ["Synchrony Raidurg metro station", 4]
+  ]
+ },
+ "my-home-grava": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Chaitanya Bharathi Institute of Engineering", 0.9],
+   ["CBIT School of Business and Management", 1],
+   ["Mahatma Gandhi Institute of Technology", 1.2],
+   ["Rockwell International School", 2.6],
+   ["Centeral Grass Court", 3.5]
+  ],
+  "hospitals": [
+   ["Continental Hospitals", 3.5],
+   ["Srija Hospital", 3.6],
+   ["Sankaraya Eye Hospital", 3.9]
+  ],
+  "shops": [
+   ["Ratnadeep", 3.1],
+   ["Ratnadeep Supermarket", 3.5],
+   ["Heritage fresh", 3.9]
+  ],
+  "stations": []
+ },
+ "my-home-apas": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Mahatma Gandhi Institute of Technology", 1.5],
+   ["Chaitanya Bharathi Institute of Engineering", 1.6],
+   ["CBIT School of Business and Management", 1.6],
+   ["Rockwell International School", 2],
+   ["Keystone International School", 2.3]
+  ],
+  "hospitals": [
+   ["Continental Hospitals", 1.9],
+   ["Sankaraya Eye Hospital", 2.3],
+   ["Srija Hospital", 2.8],
+   ["Urban Primary Health Centre Narsingi", 3.3],
+   ["AMVI Hospital", 3.9]
+  ],
+  "shops": [
+   ["Ratnadeep Supermarket", 1.9],
+   ["Ratnadeep", 2],
+   ["Heritage fresh", 3],
+   ["Sampoorna", 3.9],
+   ["Ratndeep", 4.2]
+  ],
+  "stations": []
+ },
+ "my-home-udyan": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Meru International School", 0.9],
+   ["Samashti International School", 1.7],
+   ["The Gaudium School", 2.2],
+   ["Narayana School Saraswathi Bhavan", 2.5],
+   ["Delhi Public School, Kollur", 2.6]
+  ],
+  "hospitals": [],
+  "shops": [],
+  "stations": [
+   ["Nagalapalli railway station", 2.7],
+   ["Telapur railway station", 3.4]
+  ]
+ },
+ "my-home-99": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Chaitanya Bharathi Institute of Engineering", 0.9],
+   ["CBIT School of Business and Management", 1],
+   ["Mahatma Gandhi Institute of Technology", 1.2],
+   ["Rockwell International School", 2.6],
+   ["Centeral Grass Court", 3.5]
+  ],
+  "hospitals": [
+   ["Srija Hospital", 3.4],
+   ["Continental Hospitals", 3.4],
+   ["Sankaraya Eye Hospital", 3.8]
+  ],
+  "shops": [
+   ["Ratnadeep", 3.1],
+   ["Ratnadeep Supermarket", 3.4],
+   ["Heritage fresh", 3.7]
+  ],
+  "stations": []
+ },
+ "my-home-sayuk": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Manthan International School", 0.4],
+   ["KIDZEE Tellapur", 0.9],
+   ["ADOBE School", 1.2],
+   ["Glendale school", 1.3],
+   ["Epistemo Vikas Leadership School", 1.4]
+  ],
+  "hospitals": [
+   ["American Oncology Institute", 2.1],
+   ["Citizens Specialty Hospital", 2.2],
+   ["Urban Primary Health Centre Serilingampally (Urban)", 3.5],
+   ["Shreya Hospitals", 3.5],
+   ["Health Centre", 4.1]
+  ],
+  "shops": [
+   ["RK Stores", 0.9],
+   ["Aparna Neo Mall", 1.8],
+   ["DMart", 1.8],
+   ["Ratnadeep", 2.1],
+   ["Vijetha", 2.1]
+  ],
+  "stations": [
+   ["Telapur railway station", 2],
+   ["Lingampalli railway station", 3.6]
+  ]
+ },
+ "my-home-akrida": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["KIDZEE Tellapur", 0.6],
+   ["Manthan International School", 0.6],
+   ["Glendale school", 1],
+   ["ADOBE School", 1.3],
+   ["Epistemo Vikas Leadership School", 1.4]
+  ],
+  "hospitals": [
+   ["American Oncology Institute", 2.2],
+   ["Citizens Specialty Hospital", 2.2],
+   ["Shreya Hospitals", 3.5],
+   ["Urban Primary Health Centre Serilingampally (Urban)", 3.6],
+   ["BHEL Hospital", 4.1]
+  ],
+  "shops": [
+   ["RK Stores", 1.2],
+   ["DMart", 1.8],
+   ["Aparna Neo Mall", 1.9],
+   ["Pradeep Vegetable Shop", 2.1],
+   ["Ratnadeep", 2.1]
+  ],
+  "stations": [
+   ["Telapur railway station", 1.7],
+   ["Lingampalli railway station", 3.6]
+  ]
+ },
+ "my-home-vipina": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["ADOBE School", 1.2],
+   ["KIDZEE Tellapur", 1.2],
+   ["Glendale school", 1.4],
+   ["Little Bridge School", 1.9],
+   ["Meru International School", 2]
+  ],
+  "hospitals": [
+   ["American Oncology Institute", 3.6],
+   ["Citizens Specialty Hospital", 3.6]
+  ],
+  "shops": [
+   ["RK Stores", 2.7],
+   ["DMart", 3.3],
+   ["Ratnadeep", 3.4],
+   ["Vijetha", 3.4],
+   ["Aparna Neo Mall", 3.4]
+  ],
+  "stations": [
+   ["Telapur railway station", 1.6],
+   ["BHEL", 4.5]
+  ]
+ },
+ "my-home-nishada": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Chaitanya Bharathi Institute of Engineering", 2.1],
+   ["CBIT School of Business and Management", 2.2],
+   ["Centeral Grass Court", 2.4],
+   ["Mahatma Gandhi Institute of Technology", 2.4],
+   ["Vista International School", 3.3]
+  ],
+  "hospitals": [
+   ["Srija Hospital", 3.2],
+   ["Continental Hospitals", 3.8]
+  ],
+  "shops": [
+   ["Heritage fresh", 3.5],
+   ["Ratnadeep", 3.5],
+   ["Ratnadeep Supermarket", 3.9]
+  ],
+  "stations": []
+ },
+ "my-home-avali": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Manthan International School", 0.5],
+   ["KIDZEE Tellapur", 1],
+   ["ADOBE School", 1.2],
+   ["Glendale school", 1.4],
+   ["Epistemo Vikas Leadership School", 1.5]
+  ],
+  "hospitals": [
+   ["American Oncology Institute", 2.2],
+   ["Citizens Specialty Hospital", 2.3],
+   ["Urban Primary Health Centre Serilingampally (Urban)", 3.6],
+   ["Shreya Hospitals", 3.6],
+   ["Health Centre", 4.1]
+  ],
+  "shops": [
+   ["RK Stores", 0.9],
+   ["DMart", 1.8],
+   ["Aparna Neo Mall", 1.9],
+   ["Ratnadeep", 2.2],
+   ["Vijetha", 2.2]
+  ],
+  "stations": [
+   ["Telapur railway station", 2.1],
+   ["Lingampalli railway station", 3.7]
+  ]
+ },
+ "my-home-tridasa": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Meru International School", 0.3],
+   ["SAMASHTI INTERNATIONAL SCHOOL", 2],
+   ["The Gaudium School", 2.5],
+   ["Narayana School Saraswathi Bhavan", 2.8],
+   ["Delhi Public School, Kollur", 3]
+  ],
+  "hospitals": [],
+  "shops": [],
+  "stations": [
+   ["Telapur railway station", 2.8],
+   ["Nagalapalli railway station", 3.3],
+   ["BHEL", 4.3]
+  ]
+ },
+ "my-home-bhooja": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Engineering Staff College of India", 0.8],
+   ["NASR Boys School", 0.9],
+   ["Manuu Polytechnic Hyderabad", 1.2],
+   ["Maulana Azad National Urdu University", 1.4],
+   ["National Institute of Urban Management", 1.6]
+  ],
+  "hospitals": [
+   ["Motherhood Clinic", 0.2],
+   ["Care Hospitals", 0.3],
+   ["Arete Hospitals", 0.4],
+   ["Omega Hospitals", 0.9],
+   ["PACIFIC CLINICS (A Unit of Pacific Hospitals Pvt Ltd.)", 1.4]
+  ],
+  "shops": [
+   ["Preston Prime Mall", 0.1],
+   ["Preston Prime Mall & Multiplex", 0.1],
+   ["Centro", 0.7],
+   ["South india shopping mall", 0.8],
+   ["Inorbit Mall Cyberabad", 1.3]
+  ],
+  "stations": [
+   ["Synchrony Raidurg metro station", 1.2],
+   ["Durgam Cheruvu metro station", 1.9],
+   ["HITEC City", 2.1],
+   ["Hitec City metro station", 2.1],
+   ["Madhapur metro station", 2.8]
+  ]
+ },
+ "my-home-tarkshya": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Rockwell International School", 0.7],
+   ["Mahatma Gandhi Institute of Technology", 1.8],
+   ["CBIT School of Business and Management", 1.9],
+   ["Chaitanya Bharathi Institute of Engineering", 2.1],
+   ["Keystone International School", 2.4]
+  ],
+  "hospitals": [
+   ["Sankaraya Eye Hospital", 1.6],
+   ["Urban Primary Health Centre Narsingi", 1.8],
+   ["Continental Hospitals", 2.9],
+   ["AMVI Hospital", 2.9],
+   ["Rush Clinic", 3.6]
+  ],
+  "shops": [
+   ["Ratnadeep", 0.3],
+   ["Ratnadeep Supermarket", 2.7],
+   ["RR MALL", 3.1],
+   ["Pavitra Supermart", 3.2],
+   ["Ratndeep", 4]
+  ],
+  "stations": []
+ },
+ "my-home-avatar": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Little Footprints School", 1.3],
+   ["Keystone International School", 1.6],
+   ["Arkaas Vignan School", 2],
+   ["The Shri Ram Universal School", 2.1],
+   ["Mount Litera Zee School", 2.1]
+  ],
+  "hospitals": [
+   ["Sankaraya Eye Hospital", 0.6],
+   ["AMVI Hospital", 1.2],
+   ["Urban Primary Health Centre Narsingi", 1.3],
+   ["Rush Clinic", 2],
+   ["Baby Shield", 2.5]
+  ],
+  "shops": [
+   ["Ratnadeep", 1.6],
+   ["RR MALL", 1.6],
+   ["Ratnadeep Supermarket", 1.7],
+   ["Pavitra Supermart", 1.7],
+   ["Ratndeep", 2.5]
+  ],
+  "stations": []
+ },
+ "my-home-ankura": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["Meru International School", 0.5],
+   ["SAMASHTI INTERNATIONAL SCHOOL", 2],
+   ["Glendale school", 2.7],
+   ["KIDZEE Tellapur", 2.7],
+   ["ADOBE School", 2.8]
+  ],
+  "hospitals": [],
+  "shops": [
+   ["RK Stores", 4.4]
+  ],
+  "stations": [
+   ["Telapur railway station", 2.4],
+   ["Nagalapalli railway station", 3.6],
+   ["BHEL", 4.4]
+  ]
+ },
+ "my-home-krishe": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["IIRM", 0.8],
+   ["goldcrest school", 0.9],
+   ["Center of Excellence of ICAI,ICAI Bhawan", 1],
+   ["Indian School of Business - ISB Hyderabad", 1.1],
+   ["Tata Institute of Fundamental Research Hyderabad", 2.3]
+  ],
+  "hospitals": [
+   ["Srija Hospital", 0.7],
+   ["Continental Hospitals", 1.9],
+   ["Health Centre", 2.9],
+   ["Himagiri Hospital", 3.3],
+   ["Pi Health Hospital", 3.8]
+  ],
+  "shops": [
+   ["Heritage fresh", 0.4],
+   ["Ratnadeep", 0.5],
+   ["Sampoorna", 1.4],
+   ["Ratnadeep Supermarket", 2.2],
+   ["Tata -Tesco Star Hyper Market", 3.1]
+  ],
+  "stations": []
+ },
+ "my-home-raka": {
+  "checked": "2026-12-27",
+  "schools": [
+   ["genesis school", 0.1],
+   ["Prachin Global School", 0.2],
+   ["Suman Degree College", 0.2],
+   ["NSV High School", 0.4],
+   ["Vidhya Vani High School", 0.5]
+  ],
+  "hospitals": [
+   ["Archana Hospital", 0.2],
+   ["SV Care Poly Clinic", 0.2],
+   ["Vasan Eye Care Hospital", 0.4],
+   ["Pranaam Hospitals", 0.4],
+   ["Lakshmi hospital", 0.5]
+  ],
+  "shops": [
+   ["GVK Mall", 0.2],
+   ["gsm mall", 0.2],
+   ["infinity mall", 0.2],
+   ["urban super market", 0.4],
+   ["Polimeras", 0.5]
+  ],
+  "stations": [
+   ["Chandanagar railway station", 1],
+   ["Lingampalli railway station", 2.3],
+   ["Hafizpet railway station", 3.2],
+   ["Miyapur metro station", 3.9],
+   ["miyapur metro", 3.9]
+  ]
+ }
+}

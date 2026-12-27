@@ -42,7 +42,7 @@ export function CostPanel({ price, cost }: { price: number; cost: CostConfig }) 
       <div className="mt-5 flex h-7 gap-0.5 overflow-hidden rounded-lg" role="img" aria-label={parts.map((p) => `${p.k} ${shortPrice(p.v)}`).join(', ')}>{parts.map((p) => <i key={p.k} style={{ flexGrow: p.v / all, background: p.c }} className="min-w-[3px] basis-0 transition-[flex-grow] duration-300" />)}</div>
       <dl className="mt-4 grid gap-2">{parts.map((p) => <div key={p.k} className="flex items-center gap-2.5"><i className="size-3 rounded-[4px]" style={{ background: p.c }} aria-hidden /><dt className="flex-1">{p.k}</dt><dd className="font-semibold">{shortPrice(p.v)}</dd></div>)}<div className="mt-1 flex justify-between border-t border-line pt-3"><dt className="font-semibold">Total over {years} years</dt><dd className="display text-xl">{shortPrice(all)}</dd></div></dl></div>
       <div className="grid content-start gap-4"><Num label="Paid up front" value={down} onChange={setDown} step={5} max={90} unit="%" /><Num label="Interest a year" value={rate} onChange={setRate} step={0.05} max={15} unit="%" /><Num label="Loan length" value={years} onChange={(y) => setYears(Math.max(1, y))} step={1} max={30} unit=" years" />
-        <p className="text-[13px] text-ink-2">Rates in effect from {monthOf(cost.effectiveDate)}. {cost.sourceName} <a className="underline" href={cost.sourceUrl} target="_blank" rel="noreferrer">See the source</a>.</p></div></div>
+        <p className="text-[13px] text-ink-2">Rates in effect from {monthOf(cost.effectiveDate)}. {cost.sourceName}</p></div></div>
   );
 }
 /** Where the home sits inside its locality. Drawn from the outline we hold, so it needs no map download. */

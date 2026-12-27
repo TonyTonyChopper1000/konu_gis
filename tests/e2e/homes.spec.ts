@@ -46,7 +46,7 @@ test('Ask turns a sentence into filters that can be edited', async ({ page }) =>
 test('layouts, table sorting and compare', async ({ page }) => {
   await page.goto('/search?mode=buy&layout=grid'); await page.getByRole('button', { name: 'Add to compare' }).nth(0).click(); await page.getByRole('button', { name: 'Add to compare' }).nth(0).click(); await page.getByRole('button', { name: 'Compare 2' }).click();
   const d = page.getByRole('dialog', { name: 'Compare homes' }); await expect(d.getByRole('row')).not.toHaveCount(1); const n = await d.getByRole('row').count(); await d.getByRole('switch').click(); expect(await d.getByRole('row').count()).toBeLessThanOrEqual(n); await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('radio', { name: 'Table' }).click(); await expect(page).toHaveURL(/layout=table/); await page.getByRole('button', { name: 'Price', exact: true }).last().click(); await expect(page).toHaveURL(/sort=priceAsc/);
+  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('radio', { name: 'Table' }).click(); await expect(page).toHaveURL(/layout=table/); await page.getByRole('table').getByRole('button', { name: 'Price', exact: true }).click(); await expect(page).toHaveURL(/sort=priceAsc/);
 });
 test('search still works when the map service is down', async ({ page }) => {
   await page.route(/openfreemap/, (r) => r.abort()); await page.goto('/search?mode=buy'); await expect(page.getByText('The street map did not load')).toBeVisible(); await expect(page.locator('article').first()).toBeVisible();
@@ -73,14 +73,6 @@ test('an enquiry needs consent, then is stored', async ({ page }) => {
   // A form sent within 1.2 seconds is treated as a bot: it gets the normal reply and is not stored. Wait like a person, and check what was sent.
   await page.waitForTimeout(1300); const [sent] = await Promise.all([page.waitForRequest((r) => r.url().includes('/api/enquiries') && r.method() === 'POST'), f.getByRole('button', { name: 'Ask for this visit' }).click()]);
   expect(sent.postDataJSON().openedMs).toBeGreaterThanOrEqual(1200); await expect(page.getByText('Visit requested')).toBeVisible();
-});
-test('the 3D scene follows the time and falls back to pictures', async ({ page }) => {
-  await page.goto('/property/KN-00001'); const s = page.getByTestId('scene'); await s.scrollIntoViewIfNeeded(); await s.getByRole('button', { name: /sun move/ }).click(); await expect(s).toHaveAttribute('data-ready', 'true', { timeout: 45_000 });
-  await s.getByRole('button', { name: 'Night' }).click(); await expect(s.getByTestId('sun')).toContainText('below the horizon'); await s.getByRole('button', { name: '3D quality' }).click(); await s.getByRole('button', { name: 'Use pictures instead' }).click(); await expect(s).toHaveAttribute('data-mode', 'pictures');
-});
-test('without WebGL the scene shows pictures and says why', async ({ page }) => {
-  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...a: unknown[]) { return t.startsWith('webgl') ? null : (g as (...x: unknown[]) => unknown).call(this, t, ...a); } as typeof g; });
-  await page.goto('/property/KN-00001'); const s = page.getByTestId('scene'); await s.getByRole('button', { name: /sun move/ }).click(); await expect(s).toContainText('cannot show the 3D scene');
 });
 test('homes sit beside the projects once there are some', async ({ page }) => {
   await page.goto('/search'); await expect(page.getByTestId('projects')).toBeVisible(); await page.getByRole('radio', { name: 'Buy' }).click(); await expect(page).toHaveURL(/mode=buy/); await expect(page.locator('article').first()).toBeVisible();

@@ -1,0 +1,29 @@
+{
+ "my-home-vyoma": [
+  {
+   "src": "/photos/financial-district-air.webp",
+   "title": "Nearby, not this project (Aug 2026)",
+   "by": "iMahesh",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_Financial_district_-_Aerial_view.jpg"
+  },
+  {
+   "src": "/photos/financial-district-towers.webp",
+   "title": "Nearby towers, not this project",
+   "by": "iMahesh",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Highrises_under_construction_near_Financial_district.jpg"
+  },
+  {
+   "src": "/photos/financial-district-skyline.webp",
+   "title": "Look around the area, not this project",
+   "by": "iMahesh",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Financial_District,_Hyderabad_-_Wide_panoramic_skyline_view_from_Nanakramguda_to_Gachibowli.jpg",
+   "wide": true
+  }
+ ]
+}

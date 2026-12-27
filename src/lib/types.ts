@@ -62,7 +62,7 @@ export interface SearchResponse {
 
 export interface CostConfig {
   effectiveDate: string; interestRate: number; loanYears: number; downPaymentPct: number;
-  stampDutyPct: number; transferDutyPct: number; registrationPct: number; sourceName: string; sourceUrl: string;
+  stampDutyPct: number; transferDutyPct: number; registrationPct: number; sourceName: string;
 }
 
 export interface Area { id: string; name: string; mandal: string; kind: 'city' | 'locality'; source: string; ring: LngLat[] }
@@ -91,7 +91,18 @@ export interface SurveyParcel { gisId: string; survey: string; village: string; 
 /** Asking prices read on a property portal, in rupees. perSqft is null when the page contradicts itself. */
 export interface AskingRead { low: number; high: number; perSqft: number | null; updated: string; source: SourceRef }
 export interface Asking extends AskingRead { possession: string | null; homes: { type: string; sqft: number; price: number }[]; also: AskingRead[] }
-export interface ProjectDetails { checked: string; amenities: string[]; travel: [place: string, minutes: number][] }
+export type Near = [place: string, km: number][];
+export interface ProjectDetails {
+  checked: string; amenities: string[]; travel: [place: string, minutes: number][];
+  /** From OpenStreetMap, straight-line distances. */
+  near?: { checked: string; schools: Near; hospitals: Near; shops: Near; stations: Near };
+  /** Facts from the builder's page, in our words. */
+  clubhouse?: string; largest?: string; specs?: [part: string, what: string][]; progress?: { date: string; lines: [where: string, what: string][] };
+  /** Reported by a third party, not read from RERA by us. */
+  dates?: { source: SourceRef; rows: [day: string, what: string][] };
+  /** The builder's own video. It loads from YouTube only when someone plays it. */
+  video?: { id: string; title: string; by: string };
+}
 /** Everything on record for one real project. */
 export interface ProjectRecord {
   id: string; name: string; builder: string | null; locality: string | null; village: string | null; mandal: string | null; district: string | null; pin: string | null;
@@ -106,5 +117,5 @@ export interface ProjectRecord {
   asking: Asking | null; details: ProjectDetails | null; homeTypes: string | null;
   sources: SourceRef[];
 }
-export interface ProjectCard { /** Outlines of its first few survey parcels, for the picture. */ land: LngLat[][]; price: { low: number; high: number; source: string; updated: string } | null; homeTypes: string | null; id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
+export interface ProjectCard { /** Outlines of its first few survey parcels, for the picture. */ land: LngLat[][]; price: { low: number; high: number; updated: string } | null; homeTypes: string | null; id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
 export interface ProjectsResponse { total: number; unplaced: number; items: ProjectCard[]; points: { id: string; name: string; lng: number; lat: number; price: number | null }[] }

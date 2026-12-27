@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { LandUnit } from './format-inr';
 
 /** Short-lived interface state only. Search state lives in the URL; server data lives in TanStack Query. */
-export interface Overlay { kind: 'property' | 'project'; id: string; from?: { src: string; x: number; y: number; w: number; h: number }; fly?: boolean }
+export interface Overlay { kind: 'property' | 'project'; id: string; from?: { src: string; x: number; y: number; w: number; h: number } }
 interface UiState {
   hovered: string | null; selected: string | null; building: string | null; overlay: Overlay | null; host: boolean; panel: 'filters' | 'ask' | 'saved' | null;
   set(p: Partial<Omit<UiState, 'set'>>): void;

@@ -92,7 +92,7 @@ that address now leads to `/search`. The notes below on that page's own screens 
   open in a sheet at the bottom.
 - Zoomed in, the map draws the parcels of every village in view, so you can also
   browse without the filters. Survey numbers appear on the parcels as you zoom in.
-- Basemaps: **Streets** (OpenStreetMap), **Satellite**, and a tilted **3D** view.
+- Basemaps: **Streets** (OpenStreetMap) and **Satellite**. The map is always flat, seen from above.
 
 The parcel data is in the repository (`public/data/`, 180 MB in 35 files), so a clone is ready to run.
 
@@ -223,5 +223,5 @@ scripts/parquet_to_geojson.py  Parquet -> GeoJSON, for sharing (any of the files
   data); satellite imagery, on the map and in the pictures on project cards, from Esri World Imagery. Both are loaded from their public
   servers at run time, so the map needs an internet connection. Check Esri's terms
   before relying on it in a commercial product: Esri may require an account.
-- **3D** tilts the camera; the streets basemap shows buildings with height where
-  OpenStreetMap has them. There is no terrain relief.
+- **Project pages.** `data/nearby.json` comes from `node scripts/build-nearby.mjs <date>`; `data/project-more.json` holds
+  facts typed in from the builder's page; `data/pictures.json` lists photos with their photographer and licence. Add only pictures we may use.

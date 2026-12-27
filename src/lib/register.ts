@@ -21,7 +21,7 @@ function outline(file: ReraFile, id: string): SurveyParcel | null {
 export const BHU_NAKSHA: Omit<SourceRef, 'checked'> = { name: 'Bhu Naksha parcel map (TGRAC)', url: '/sources#survey-map' };
 
 /** One record per real project. A project known from both the builder and RERA becomes a single record. */
-export interface Extras { asking?: Record<string, Asking>; details?: Record<string, ProjectDetails> }
+export interface Extras { asking?: Record<string, Asking>; details?: Record<string, ProjectDetails>; near?: Record<string, NonNullable<ProjectDetails['near']>>; more?: Record<string, Partial<ProjectDetails>> }
 export function buildRecords(projects: Project[], file: ReraFile, extras: Extras = {}): ProjectRecord[] {
   const register: SourceRef = { name: 'TG RERA public project map', url: file.url, checked: file.fetched }, byNumber = new Map(file.projects.map((r) => [r.rera, r])), used = new Set<string>();
   const known = projects.map((p): ProjectRecord => {
@@ -32,7 +32,7 @@ export function buildRecords(projects: Project[], file: ReraFile, extras: Extras
       id: p.id, name: p.name, builder: p.builder, locality: p.locality, village: p.legal.village ?? r?.village ?? null, mandal: r?.mandal ?? null, district: r?.district ?? null, pin: r?.pin ?? null, status: p.status, note: p.note, hasPlan: !!p.layout, position: 'builder', lng: p.lng, lat: p.lat,
       rera: p.legal.rera ? { number: p.legal.rera, onMap: !!r, source: r ? register : builder } : null, permit: p.legal.permit ? { number: p.legal.permit, source: builder } : null,
       survey: survey ? { text: survey, plots: p.legal.plots, source: p.legal.survey ? builder : register } : null, parcels,
-      under: under ? { survey: under.survey, village: under.village, agrees } : null, gap: null, asking: extras.asking?.[p.id] ?? null, details: extras.details?.[p.id] ?? null, homeTypes: p.facts.find((f) => f.label === 'Home types')?.value ?? null, sources: r ? [builder, register] : [builder],
+      under: under ? { survey: under.survey, village: under.village, agrees } : null, gap: null, asking: extras.asking?.[p.id] ?? null, details: extras.details?.[p.id] ? { ...extras.details[p.id]!, near: extras.near?.[p.id], ...extras.more?.[p.id] } : null, homeTypes: p.facts.find((f) => f.label === 'Home types')?.value ?? null, sources: r ? [builder, register] : [builder],
     };
   });
   const rest = file.projects.filter((r) => !used.has(r.rera)).map((r): ProjectRecord => ({

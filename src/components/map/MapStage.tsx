@@ -1,7 +1,7 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
-import { Box, Layers, LocateFixed, Minus, PenTool, Plus, Satellite, Sun as SunIcon } from 'lucide-react';
+import { Layers, LocateFixed, Minus, PenTool, Plus, Satellite } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Area, ClusterPin, LngLat, ListingCard, Project, ProjectsResponse, SearchResponse } from '@/lib/types';
 import { boundsOf, decodeRing, toLngLat } from '@/lib/geo';
@@ -9,7 +9,6 @@ import { POI_KINDS, type MapProvider, type MapView, type PoiKind } from '@/lib/m
 import type { Weights } from '@/lib/search-params';
 import { circle, PLACES, reachMetres } from '@/lib/places';
 import type { Filters } from '@/lib/search-params';
-import { clock, daylight, istNow, sunAt } from '@/lib/scene/sun';
 import { useKept, useUi } from '@/lib/store';
 import { Toggle } from '../ui/bits';
 import { DrawTool, outline, OUTLINE_STYLE } from './DrawTool';
@@ -34,13 +33,12 @@ const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: 
 interface Props {
   view: MapView; dark: boolean; small: boolean; hidden: boolean; register: ProjectsResponse['points'] | null; data: SearchResponse | null; items: ListingCard[]; weights: Weights; filters: Filters;
   area: Area | null; draw: string | null; projects: Project[]; drawing: boolean; bottomInset: number; project: string | null; setProject: (id: string | null) => void;
-  onReady: (m: MapProvider) => void; onRest: (m: MapProvider) => void; onFail: () => void; onDrawn: (r: LngLat[]) => void; onDrawing: (v: boolean) => void; onFly: (p: Project, m: MapProvider) => void;
+  onReady: (m: MapProvider) => void; onRest: (m: MapProvider) => void; onFail: () => void; onDrawn: (r: LngLat[]) => void; onDrawing: (v: boolean) => void;
 }
 export function MapStage(p: Props) {
   const el = useRef<HTMLDivElement>(null), [map, setMap] = useState<MapProvider | null>(null), [slowStart, setSlow] = useState(false), first = useRef(p.view), cb = useRef(p); useEffect(() => { cb.current = p; });
   const { selected, building } = useUi(), visit = useKept.getState().visit;
-  const [parcel, setParcel] = useState<Parcel | null>(null), [parcelAt, setParcelAt] = useState<LngLat>([0, 0]), [menu, setMenu] = useState(false), [records, setRecords] = useState(true), [sites, setSites] = useState(true), [poi, setPoi] = useState<PoiKind[]>([]), [satellite, setSatellite] = useState(false), [tilt, setTilt] = useState(false), [note, setNote] = useState<string | null>(null);
-  const [now] = useState(() => istNow()), [minutes, setMinutes] = useState(() => { const { minutes: m } = istNow(); return m > 400 && m < 1040 ? m : 960; });
+  const [parcel, setParcel] = useState<Parcel | null>(null), [parcelAt, setParcelAt] = useState<LngLat>([0, 0]), [menu, setMenu] = useState(false), [records, setRecords] = useState(true), [sites, setSites] = useState(true), [poi, setPoi] = useState<PoiKind[]>([]), [satellite, setSatellite] = useState(false), [note, setNote] = useState<string | null>(null);
   const { setProject } = p;
 
   useEffect(() => {
@@ -66,9 +64,7 @@ export function MapStage(p: Props) {
     return () => { clearTimeout(t); ro.disconnect(); offs.forEach((f) => f()); };
   }, [map, setProject]);
 
-  const sun = useMemo(() => sunAt(now.day, minutes, 17.42, 78.38), [now.day, minutes]);
-  const parcelState = useParcels(map, records && !p.hidden, parcel); useProjects(map, p.projects, sites, tilt ? sun : null);
-  useEffect(() => { if (map) { map.set3d(tilt); map.setSun(sun.azimuth, sun.altitude); } }, [map, tilt, sun]);
+  const parcelState = useParcels(map, records && !p.hidden, parcel); useProjects(map, p.projects, sites);
   useEffect(() => { map?.setBasemap(satellite ? 'satellite' : 'street'); }, [map, satellite]);
   useEffect(() => { if (map) for (const k of POI_KINDS) map.setPoi(k, poi.includes(k)); }, [map, poi]);
   useEffect(() => { if (!map || p.drawing) { map?.setGeo('outline', empty, OUTLINE_STYLE); return; } const r = p.draw ? decodeRing(p.draw) : p.area?.ring; map.setGeo('outline', r ? outline([r]) : empty, OUTLINE_STYLE); }, [map, p.area, p.draw, p.drawing]);
@@ -89,7 +85,6 @@ export function MapStage(p: Props) {
   useEffect(() => { map?.setGeo('chosen-land', record?.parcels.length ? outline(record.parcels.map((x) => x.ring)) : empty, PICKED_LAND); }, [map, record]);
   const prices = useMemo(() => new Map((p.register ?? []).flatMap((x): [string, number][] => (x.price ? [[x.id, x.price]] : []))), [p.register]);
   const siteSpots = useMemo(() => p.projects.map((x): LngLat => [x.lng, x.lat]), [p.projects]);
-  const light = daylight(now.day, 17.42, 78.38);
   const zoomed = map ? map.getView().zoom : 0;
   return (
     <div className="absolute inset-0" data-testid="map" data-ready={!!map}>
@@ -101,17 +96,16 @@ export function MapStage(p: Props) {
           {p.drawing ? <DrawTool map={map} start={p.draw ? decodeRing(p.draw) : null} onCancel={() => p.onDrawing(false)} onDone={p.onDrawn} /> : (
             <div className="absolute right-3 top-3 z-20 flex flex-col items-end gap-2 max-lg:top-[124px]">
               <div className="card flex w-[60px] flex-col overflow-hidden">{!p.small ? <><Tool label="Zoom in" onClick={() => map.zoomBy(1)}><Plus size={19} aria-hidden /></Tool><Tool label="Zoom out" onClick={() => map.zoomBy(-1)}><Minus size={19} aria-hidden /></Tool></> : null}<Tool label="Go to my location" onClick={locate}><LocateFixed size={19} aria-hidden /></Tool></div>
-              <div className="card flex flex-col overflow-hidden"><Tool text="Draw" label={p.draw ? 'Edit the drawn area' : 'Draw an area'} on={!!p.draw} onClick={() => { close(); p.onDrawing(true); }}><PenTool size={19} aria-hidden /></Tool><Tool text="Layers" label="Map layers" on={menu} onClick={() => setMenu(!menu)}><Layers size={19} aria-hidden /></Tool><Tool text="Satellite" label="Satellite" on={satellite} onClick={() => setSatellite(!satellite)}><Satellite size={19} aria-hidden /></Tool><Tool text="3D" label="3D buildings" on={tilt} onClick={() => { const on = !tilt; setTilt(on); const z = map.getView().zoom; map.moveTo({ pitch: on ? 52 : 0, bearing: on ? -20 : 0, zoom: on && z < 14.2 ? 14.2 : z }, { ms: 800 }); }}><Box size={19} aria-hidden /></Tool></div>
+              <div className="card flex flex-col overflow-hidden"><Tool text="Draw" label={p.draw ? 'Edit the drawn area' : 'Draw an area'} on={!!p.draw} onClick={() => { close(); p.onDrawing(true); }}><PenTool size={19} aria-hidden /></Tool><Tool text="Layers" label="Map layers" on={menu} onClick={() => setMenu(!menu)}><Layers size={19} aria-hidden /></Tool><Tool text="Satellite" label="Satellite" on={satellite} onClick={() => setSatellite(!satellite)}><Satellite size={19} aria-hidden /></Tool></div>
               {menu ? <div className="card pop w-72 p-4 shadow-float" role="group" aria-label="Map layers"><Toggle on={records} onChange={setRecords}>Survey numbers</Toggle><Toggle on={sites} onChange={setSites}>Real projects and site plans</Toggle><hr className="my-2 border-line" />{POI_KINDS.map((k) => <Toggle key={k} on={poi.includes(k)} onChange={(v) => setPoi(v ? [...poi, k] : poi.filter((x) => x !== k))}>{POI_NAME[k]}</Toggle>)}<p className="text-[13px] text-ink-2">From OpenStreetMap. Zoom in to see them.</p><hr className="my-2 border-line" /><Toggle disabled on={false} onChange={() => {}}>Flood risk <small className="block text-ink-2">Not enough data yet</small></Toggle><Toggle disabled on={false} onChange={() => {}}>HMDA masterplan <small className="block text-ink-2">Coming soon</small></Toggle></div> : null}
             </div>
           )}
-          {tilt && !p.drawing ? <div className="card pop absolute bottom-9 left-3 z-20 w-64 px-4 py-2.5 max-lg:bottom-[calc(var(--sheet,120px)+44px)]"><div className="flex items-center justify-between text-sm"><span className="flex items-center gap-2"><SunIcon size={16} aria-hidden />Sun and shadows</span><b className="display text-base">{clock(minutes)}</b></div><input type="range" className="range" aria-label="Time of day" aria-valuetext={clock(minutes)} min={Math.round(light.sunrise)} max={Math.round(light.sunset)} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} /></div> : null}
-          {records && !p.drawing && parcelState !== 'off' && (parcelState === 'zoom' ? zoomed > 12.4 : parcelState !== 'none') && !tilt ? <p className="pointer-events-none absolute bottom-9 left-3 z-10 rounded-full bg-card/95 px-3 py-1 text-[13px] text-ink-2 shadow-lift max-lg:hidden" role="status">{{ zoom: 'Zoom in for survey records', loading: 'Loading survey records', ready: zoomed >= 15.4 ? 'Tap a survey number for its record' : 'Survey boundaries shown. Zoom in for numbers', failed: 'Survey records did not load. Move the map to try again', none: '', off: '' }[parcelState]}</p> : null}
+          {records && !p.drawing && parcelState !== 'off' && (parcelState === 'zoom' ? zoomed > 12.4 : parcelState !== 'none') ? <p className="pointer-events-none absolute bottom-9 left-3 z-10 rounded-full bg-card/95 px-3 py-1 text-[13px] text-ink-2 shadow-lift max-lg:hidden" role="status">{{ zoom: 'Zoom in for survey records', loading: 'Loading survey records', ready: zoomed >= 15.4 ? 'Tap a survey number for its record' : 'Survey boundaries shown. Zoom in for numbers', failed: 'Survey records did not load. Move the map to try again', none: '', off: '' }[parcelState]}</p> : null}
           {note ? <p role="status" className="card pop absolute left-1/2 top-3 z-30 w-max max-w-[80%] -translate-x-1/2 px-4 py-2.5 text-sm max-lg:top-[124px]">{note}</p> : null}
           {!p.hidden && at && selected ? <Anchored key={selected} map={map} at={at} small={p.small} onClose={close} label="Selected home"><HomePreview id={selected} known={known} weights={p.weights} /></Anchored> : null}
           {!p.hidden && at && building && !selected ? <Anchored key={building} map={map} at={at} small={p.small} onClose={close} label="Homes in this building"><BuildingUnits id={building} inSearch={inSearch} /></Anchored> : null}
           {!p.hidden && parcel ? <Anchored key={parcel.key} map={map} at={parcelAt} small={p.small} onClose={close} label="Survey record"><ParcelInfo p={parcel} /></Anchored> : null}
-          {!p.hidden && project ? <Anchored key={project.id} map={map} at={[project.lng, project.lat]} small={p.small} onClose={close} label={project.name}><ProjectInfo p={project} onFly={() => { setTilt(true); p.onFly(project, map); }} /></Anchored> : null}
+          {!p.hidden && project ? <Anchored key={project.id} map={map} at={[project.lng, project.lat]} small={p.small} onClose={close} label={project.name}><ProjectInfo p={project} /></Anchored> : null}
           {!p.hidden && !project && record && record.lng !== null && record.lat !== null ? <Anchored key={record.id} map={map} at={[record.lng, record.lat]} small={p.small} onClose={close} label={record.name}><RecordInfo r={record} /></Anchored> : null}
         </>
       )}

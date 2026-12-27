@@ -20,7 +20,7 @@ export class MapLibreProvider implements MapProvider {
 
   async mount(el: HTMLElement, view: MapView, o: { dark: boolean; label: string }) {
     const style = await this.style(o.dark); if (this.dead) return;
-    this.map = new maplibregl.Map({ container: el, style, center: [view.lng, view.lat], zoom: view.zoom, pitch: view.pitch ?? 0, bearing: view.bearing ?? 0, minZoom: 8, maxZoom: 20, maxPitch: 70, attributionControl: false, fadeDuration: 120, dragRotate: true, clickTolerance: 5, trackResize: false });
+    this.map = new maplibregl.Map({ container: el, style, center: [view.lng, view.lat], zoom: view.zoom, pitch: 0, bearing: 0, minZoom: 8, maxZoom: 20, maxPitch: 0, pitchWithRotate: false, attributionControl: false, fadeDuration: 120, dragRotate: false, clickTolerance: 5, trackResize: false });
     this.map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     this.map.getCanvas().setAttribute('aria-label', o.label);
     this.map.on('move', () => this.emit('move'));
@@ -95,5 +95,5 @@ export class MapLibreProvider implements MapProvider {
     this.map.addLayer({ id, type: 'circle', source: this.vector, 'source-layer': source, minzoom: 11, filter, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 16, 6], 'circle-color': color, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     this.map.addLayer({ id: `${id}-name`, type: 'symbol', source: this.vector, 'source-layer': source, minzoom: 14.5, filter, layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': this.font, 'text-size': 11, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': color, 'text-halo-color': '#fff', 'text-halo-width': 1.4 } });
   }
-  setDrawing(on: boolean) { for (const h of ['dragPan', 'doubleClickZoom', 'boxZoom', 'dragRotate'] as const) { if (on) this.map[h].disable(); else this.map[h].enable(); } this.map.getCanvas().style.cursor = on ? 'crosshair' : ''; }
+  setDrawing(on: boolean) { for (const h of ['dragPan', 'doubleClickZoom', 'boxZoom'] as const) { if (on) this.map[h].disable(); else this.map[h].enable(); } this.map.getCanvas().style.cursor = on ? 'crosshair' : ''; }
 }
