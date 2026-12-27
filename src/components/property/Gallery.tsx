@@ -9,6 +9,7 @@ import { SitePlan } from '../scene/SitePlan';
 interface Picture { src: string; title: string; by: string; licence: string; licenceUrl: string; page: string; /** A panorama to drag from side to side. */ wide?: boolean }
 interface Shot { id: string; title: string; credit: ReactNode; pic: (big: boolean) => ReactNode; plain?: boolean }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const filmNote = (f: { filmed?: boolean }) => (f.filmed ? 'Filmed at the site.' : 'Artist’s views, not photos.');
 const link = (href: string, t: string) => <a className="underline" href={href} target="_blank" rel="noreferrer">{t}</a>;
 
 export function shotsOf(r: ProjectRecord, p: Project | null): Shot[] {
@@ -16,7 +17,7 @@ export function shotsOf(r: ProjectRecord, p: Project | null): Shot[] {
   const above = (id: string, title: string, zoom?: number): Shot => ({ id, title, credit: IMAGERY_CREDIT, pic: (big) => <Aerial at={at!} land={land} zoom={zoom} sharp={big} label={`${r.name}: ${title.toLowerCase()}`} /> });
   const photos = ((pictures as Record<string, Picture[]>)[r.id] ?? []).map((x): Shot => ({ id: x.src, title: x.title, credit: <>Photo: {link(x.page, x.by)}, {link(x.licenceUrl, x.licence)}, resized</>, pic: (big) => big && x.wide ? <Look src={x.src} title={x.title} /> : <img src={big ? x.src : x.src.replace('.webp', '-s.webp')} alt={x.title} loading="lazy" decoding="async" className={`h-full w-full ${big ? 'object-contain' : 'object-cover'}`} /> }));
   const views = at ? [above('site', land.length ? 'The land from above, survey parcels outlined' : 'The land from above'), above('close', 'Closer, over the site', 18), above('streets', 'The streets around it', 15), above('city', 'Where it sits in the city', 12)] : [];
-  const film = r.details?.video, video: Shot[] = film ? [{ id: 'video', title: 'Watch the builder’s video', credit: <>{film.title}. Video by {film.by}, on {link(`https://www.youtube.com/watch?v=${film.id}`, 'YouTube')}. Artist’s views, not photos.</>, pic: (big) => (big ? <Film id={film.id} title={film.title} /> : <span className="grid h-full place-items-center bg-accent text-on-accent"><Play size={34} fill="currentColor" /></span>) }] : [];
+  const video: Shot[] = (r.details?.videos ?? []).map((film) => ({ id: `video-${film.id}`, title: film.title, credit: <>Video by {film.by}, on {link(`https://www.youtube.com/watch?v=${film.id}`, 'YouTube')}. {filmNote(film)}</>, pic: (big) => (big ? <Film id={film.id} title={film.title} /> : <span className="grid h-full place-items-center bg-accent text-on-accent"><Play size={34} fill="currentColor" /></span>) }));
   const plan: Shot[] = p?.layout ? [{ id: 'plan', title: 'Site plan, traced from the builder’s master plan', credit: <>Drawn by KONU from {link(p.source.url, 'the builder’s plan')}</>, plain: true, pic: () => <SitePlan layout={p.layout!} name={p.name} /> }] : [];
   return [...views.slice(0, 1), ...photos, ...plan, ...video, ...views.slice(1)];
 }

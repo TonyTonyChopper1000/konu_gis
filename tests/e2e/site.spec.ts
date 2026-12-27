@@ -62,9 +62,9 @@ test('a project opens with its pictures, and they open full screen', async ({ pa
   await page.goto('/project/my-home-vyoma'); const g = page.getByTestId('gallery'); await expect(g.getByRole('button', { name: /^Open picture 1 of / })).toBeVisible(); expect(await g.getByRole('button', { name: /^Open picture/ }).count()).toBeGreaterThanOrEqual(5); await expect(g.getByRole('link', { name: /360° street view/ })).toHaveAttribute('href', /map_action=pano&viewpoint=17\.41/);
   await g.getByRole('button', { name: /^Open picture 1 of / }).click(); const v = page.getByTestId('viewer'); await expect(v).toContainText(/1 of \d/); await page.keyboard.press('ArrowRight'); await expect(v).toContainText(/2 of \d/); await v.getByRole('button', { name: 'Previous picture' }).click(); await expect(v).toContainText(/1 of \d/); await page.keyboard.press('Escape'); await expect(v).toHaveCount(0);
 });
-test('the demo project has something real in every section, and nothing in 3D', async ({ page }) => {
+test('the demo project has something real in every section, with 3D only on request', async ({ page }) => {
   await page.goto('/project/my-home-vyoma'); for (const id of ['full-cost', 'near', 'building']) await expect(page.getByTestId(id)).toBeVisible(); await expect(page.getByTestId('near')).toContainText('Oakridge International School'); await expect(page.getByTestId('building')).toContainText('Towers 1 to 6');
-  const emi = page.getByTestId('emi'), was = await emi.innerText(); await page.getByRole('button', { name: '4 BHK, 4,197 sq ft' }).click(); await expect(emi).not.toHaveText(was); await expect(page.getByTestId('deeds')).toContainText('No deeds loaded'); await expect(page.locator('canvas')).toHaveCount(0); expect(await page.getByTestId('project-page').innerText()).not.toMatch(/3D/);
+  const emi = page.getByTestId('emi'), was = await emi.innerText(); await page.getByRole('button', { name: '4 BHK, 4,197 sq ft' }).click(); await expect(emi).not.toHaveText(was); await expect(page.getByTestId('deeds')).toContainText('No deeds loaded'); await expect(page.locator('canvas')).toHaveCount(0); await expect(page.getByRole('button', { name: 'Open the site in 3D' })).toHaveCount(1);
   await page.goto('/search'); await expect(page.getByTestId('map')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); await expect(page.getByRole('button', { name: /3D/ })).toHaveCount(0);
 });
 test('Ask KONU opens everything on the project, then the question form', async ({ page }) => {
@@ -72,5 +72,14 @@ test('Ask KONU opens everything on the project, then the question form', async (
   await k.getByRole('button', { name: /^Open picture/ }).first().click(); await expect(page.getByTestId('viewer')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.getByTestId('viewer')).toHaveCount(0); await expect(k).toBeVisible(); await page.getByRole('button', { name: 'Ask a question' }).click(); await expect(page.getByTestId('enquiry')).toContainText('My Home Vyoma'); await expect(k).toHaveCount(0);
 });
 test('no page names the listing sites our figures were read from', async ({ request }) => {
-  for (const u of ['/project/my-home-vyoma', '/sources', '/search', '/api/projects?bounds=78.34,17.40,78.37,17.43']) { const r = await request.get(u); expect(r.ok(), u).toBe(true); expect(await r.text(), u).not.toMatch(/square ?yards|nobroker|propnewz|razorpay|brigadegroup/i); }
+  for (const u of ['/project/my-home-vyoma', '/project/my-home-akrida', '/sources', '/search', '/api/projects?bounds=78.34,17.40,78.37,17.43']) { const r = await request.get(u); expect(r.ok(), u).toBe(true); expect(await r.text(), u).not.toMatch(/square ?yards|nobroker|propnewz|aurum|razorpay|brigadegroup/i); }
+});
+test('My Home Akrida is filled in too, and its 3D view opens only when asked for', async ({ page }) => {
+  await page.goto('/project/my-home-akrida'); await expect(page.getByTestId('building')).toContainText('37th floor roof slab done'); await expect(page.getByTestId('asking')).toContainText('1,926 sq ft'); await expect(page.getByTestId('land-note')).toContainText('do not match'); await expect(page.locator('canvas')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Ask KONU about it' }).filter({ visible: true }).click(); const k = page.getByTestId('pack'); await expect(k).toContainText('Filmed at the site'); await expect(k).toContainText('Artist’s views, not photos'); await k.getByRole('button', { name: 'Open the 3D view' }).click(); await expect(k).toHaveCount(0);
+  const s = page.getByTestId('scene'); await expect(s).toBeInViewport(); await s.getByRole('button', { name: 'Open the site in 3D' }).click(); await expect(s).toHaveAttribute('data-ready', 'true', { timeout: 45_000 }); await s.getByRole('button', { name: 'Night' }).click(); await expect(s.getByTestId('sun')).toContainText('below the horizon');
+});
+test('without WebGL the 3D view shows the plan and says why', async ({ page }) => {
+  await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return k.startsWith('webgl') ? null : (get as (...x: unknown[]) => unknown).call(this, k, ...a); } as typeof get; });
+  await page.goto('/project/my-home-akrida'); const s = page.getByTestId('scene'); await s.getByRole('button', { name: 'Open the site in 3D' }).click(); await expect(s).toContainText('cannot show the 3D scene');
 });

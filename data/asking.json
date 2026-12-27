@@ -4,7 +4,28 @@
   "high": 18800000,
   "perSqft": 8300,
   "possession": "2028-12",
-  "homes": [],
+  "homes": [
+   {
+    "type": "2 BHK",
+    "sqft": 1399,
+    "price": 11600000
+   },
+   {
+    "type": "2.5 BHK",
+    "sqft": 1622,
+    "price": 13500000
+   },
+   {
+    "type": "3 BHK",
+    "sqft": 1926,
+    "price": 16000000
+   },
+   {
+    "type": "3 BHK",
+    "sqft": 2262,
+    "price": 18800000
+   }
+  ],
   "source": {
    "name": "Square Yards",
    "url": "https://www.squareyards.com/hyderabad-residential-property/my-home-akrida/238930/project",

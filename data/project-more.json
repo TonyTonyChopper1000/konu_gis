@@ -73,11 +73,6 @@
     ]
    ]
   },
-  "video": {
-   "id": "ORc0VS6rTfs",
-   "title": "Live in the Moment, My Home Vyoma",
-   "by": "My Home Constructions"
-  },
   "dates": {
    "source": {
     "name": "PropNewz review, November 2026",
@@ -95,6 +90,147 @@
     ],
     [
      "27 June 2031",
+     "Whole project due to be finished"
+    ]
+   ]
+  },
+  "videos": [
+   {
+    "id": "ORc0VS6rTfs",
+    "title": "Live in the Moment, My Home Vyoma",
+    "by": "My Home Constructions"
+   }
+  ]
+ },
+ "my-home-akrida": {
+  "clubhouse": "Two clubhouses, Cotta and Terra, over 1,00,000 sq ft together",
+  "specs": [
+   [
+    "Structure",
+    "Reinforced concrete shear walls, designed for wind and earthquake zone 2"
+   ],
+   [
+    "Living, bedroom and kitchen floors",
+    "Vitrified tiles, 800 x 800 mm"
+   ],
+   [
+    "Balcony, bathroom and utility floors",
+    "Anti-skid vitrified or ceramic tiles"
+   ],
+   [
+    "Walls and ceilings",
+    "Putty and acrylic emulsion paint. Bathroom walls are tiled up to the false ceiling"
+   ],
+   [
+    "Kitchen",
+    "Granite platform with a steel sink, and a point for a water purifier"
+   ],
+   [
+    "Bathrooms",
+    "Vanity basin, flush valve toilet, single-lever mixers and a geyser point"
+   ],
+   [
+    "Windows",
+    "Aluminium or UPVC, with a steel grill and space for a mosquito mesh"
+   ],
+   [
+    "Air conditioning",
+    "Power points in the living room and all bedrooms. The buyer fits the units"
+   ],
+   [
+    "Power",
+    "Three-phase supply to each home, with full generator backup"
+   ],
+   [
+    "Lifts",
+    "High-speed lifts"
+   ],
+   [
+    "Fire safety",
+    "Alarms, sprinklers and wet risers"
+   ],
+   [
+    "Security",
+    "Day and night, with cameras at the main gate, tower entrances and lifts, and an intercom"
+   ],
+   [
+    "Gas",
+    "Piped"
+   ],
+   [
+    "Internet and TV",
+    "Points in the living room and all bedrooms"
+   ],
+   [
+    "Bills",
+    "Prepaid billing for water, power, gas and maintenance"
+   ],
+   [
+    "Parking",
+    "6,940 covered spaces, as reported from the RERA filing"
+   ]
+  ],
+  "progress": {
+   "date": "2026-12-01",
+   "lines": [
+    [
+     "Tower 1",
+     "37th floor roof slab done"
+    ],
+    [
+     "Tower 2",
+     "Floor screed to the 37th floor, plaster to the 32nd"
+    ],
+    [
+     "Tower 3",
+     "35th floor roof slab done"
+    ],
+    [
+     "Tower 4",
+     "35th floor roof slab done"
+    ],
+    [
+     "Tower 5",
+     "37th floor roof slab done"
+    ],
+    [
+     "Tower 6",
+     "35th floor roof slab done"
+    ],
+    [
+     "Towers 7 to 12",
+     "Floor screed and plaster done to the 39th floor"
+    ]
+   ]
+  },
+  "videos": [
+   {
+    "id": "JjTP16N_ye8",
+    "title": "Construction progress, November 2026",
+    "by": "My Home Constructions",
+    "filmed": true
+   },
+   {
+    "id": "7GjuNE9DNaA",
+    "title": "My Home Akrida walkthrough",
+    "by": "My Home Constructions"
+   }
+  ],
+  "largest": "2,347 sq ft saleable area, 3 BHK",
+  "landNote": "The survey numbers do not match. The builder’s page lists 366, 368, 369, 371 and 372. A published copy of the RERA filing lists 365 to 369. Compare both with the RERA certificate before you pay.",
+  "dates": {
+   "source": {
+    "name": "PropTech Pulse copy of the RERA filing, April 2026",
+    "url": "https://www.aurumproptech.in/pulse/rera/telangana/hyderabad/my-home-akrida/P01100007443",
+    "checked": "2026-12-27"
+   },
+   "rows": [
+    [
+     "5 December 2023",
+     "Registered with RERA"
+    ],
+    [
+     "4 December 2028",
      "Whole project due to be finished"
     ]
    ]

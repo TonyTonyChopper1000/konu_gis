@@ -101,7 +101,7 @@ export interface ProjectDetails {
   /** Reported by a third party, not read from RERA by us. */
   dates?: { source: SourceRef; rows: [day: string, what: string][] };
   /** The builder's own video. It loads from YouTube only when someone plays it. */
-  video?: { id: string; title: string; by: string };
+  videos?: { id: string; title: string; by: string; /** Real footage, not artist's views. */ filmed?: boolean }[]; /** A disagreement about the land that a buyer should check. */ landNote?: string;
 }
 /** Everything on record for one real project. */
 export interface ProjectRecord {
