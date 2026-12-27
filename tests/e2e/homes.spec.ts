@@ -46,7 +46,7 @@ test('Ask turns a sentence into filters that can be edited', async ({ page }) =>
 test('layouts, table sorting and compare', async ({ page }) => {
   await page.goto('/search?mode=buy&layout=grid'); await page.getByRole('button', { name: 'Add to compare' }).nth(0).click(); await page.getByRole('button', { name: 'Add to compare' }).nth(0).click(); await page.getByRole('button', { name: 'Compare 2' }).click();
   const d = page.getByRole('dialog', { name: 'Compare homes' }); await expect(d.getByRole('row')).not.toHaveCount(1); const n = await d.getByRole('row').count(); await d.getByRole('switch').click(); expect(await d.getByRole('row').count()).toBeLessThanOrEqual(n); await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('radio', { name: 'Table' }).click(); await expect(page).toHaveURL(/layout=table/); await page.getByRole('button', { name: 'Price', exact: true }).last().click(); await expect(page).toHaveURL(/sort=priceAsc/);
+  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('radio', { name: 'Table' }).click(); await expect(page).toHaveURL(/layout=table/); await page.getByRole('table').getByRole('button', { name: 'Price', exact: true }).click(); await expect(page).toHaveURL(/sort=priceAsc/);
 });
 test('search still works when the map service is down', async ({ page }) => {
   await page.route(/openfreemap/, (r) => r.abort()); await page.goto('/search?mode=buy'); await expect(page.getByText('The street map did not load')).toBeVisible(); await expect(page.locator('article').first()).toBeVisible();

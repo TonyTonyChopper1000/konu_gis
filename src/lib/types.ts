@@ -62,7 +62,7 @@ export interface SearchResponse {
 
 export interface CostConfig {
   effectiveDate: string; interestRate: number; loanYears: number; downPaymentPct: number;
-  stampDutyPct: number; transferDutyPct: number; registrationPct: number; sourceName: string; sourceUrl: string;
+  stampDutyPct: number; transferDutyPct: number; registrationPct: number; sourceName: string;
 }
 
 export interface Area { id: string; name: string; mandal: string; kind: 'city' | 'locality'; source: string; ring: LngLat[] }
@@ -117,5 +117,5 @@ export interface ProjectRecord {
   asking: Asking | null; details: ProjectDetails | null; homeTypes: string | null;
   sources: SourceRef[];
 }
-export interface ProjectCard { /** Outlines of its first few survey parcels, for the picture. */ land: LngLat[][]; price: { low: number; high: number; source: string; updated: string } | null; homeTypes: string | null; id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
+export interface ProjectCard { /** Outlines of its first few survey parcels, for the picture. */ land: LngLat[][]; price: { low: number; high: number; updated: string } | null; homeTypes: string | null; id: string; name: string; builder: string | null; place: string; status: string | null; rera: string | null; survey: string | null; position: Position; hasPlan: boolean; lng: number | null; lat: number | null }
 export interface ProjectsResponse { total: number; unplaced: number; items: ProjectCard[]; points: { id: string; name: string; lng: number; lat: number; price: number | null }[] }

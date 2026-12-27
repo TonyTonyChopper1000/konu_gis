@@ -83,7 +83,7 @@ export function ProjectInfo({ p }: { p: Project }) {
     <div className="p-4" data-testid="project"><p className="text-sm text-ink-2">Real project, for information</p><h3 className="pr-10 text-2xl">{p.name}</h3><p className="text-sm">{p.builder}, {p.locality}</p>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-line pt-3 text-sm">{[{ label: 'Status', value: p.status }, { label: 'TG RERA number', value: p.legal.rera ?? 'Not published' }, ...p.facts].slice(0, 6).map((f) => <div key={f.label}><dt className="text-ink-2">{f.label}</dt><dd className="font-semibold">{f.value}</dd></div>)}</dl>
       <button type="button" className="btn btn-main mt-3 w-full" onClick={() => openOverlay({ kind: 'project', id: p.id })}>Pictures, prices and records</button>
-      <p className="mt-3 text-xs text-ink-2">Not listed for sale by KONU. Source: <a className="underline" href={p.source.url} target="_blank" rel="noreferrer">{p.source.name}</a>, checked {monthOf(p.checked)}.</p></div>
+      <p className="mt-3 text-xs text-ink-2">Not listed for sale by KONU. Checked {monthOf(p.checked)}.</p></div>
   );
 }
 export function useSmall(px = 1024) { const [s, set] = useState(false); useEffect(() => { const m = matchMedia(`(max-width: ${px - 1}px)`), f = () => set(m.matches); f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, [px]); return s; }

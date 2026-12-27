@@ -156,7 +156,7 @@ export async function inArea(db: Db, areaId: string, limit = 24): Promise<{ tota
 export const hasHomes = async (db: Db) => (await db.query<{ yes: boolean }>('select exists (select 1 from konu.listings) as yes'))[0]!.yes;
 
 export async function costConfig(db: Db): Promise<CostConfig> {
-  const [r] = await db.query<Raw>(`select to_char(effective_date, 'YYYY-MM-DD') as effective_date, interest_rate::float8, loan_years, down_payment_pct::float8, stamp_duty_pct::float8, transfer_duty_pct::float8, registration_pct::float8, source_name, source_url
+  const [r] = await db.query<Raw>(`select to_char(effective_date, 'YYYY-MM-DD') as effective_date, interest_rate::float8, loan_years, down_payment_pct::float8, stamp_duty_pct::float8, transfer_duty_pct::float8, registration_pct::float8, source_name
     from konu.cost_config where effective_date <= current_date order by effective_date desc limit 1`);
   if (!r) throw new Error('cost_config has no row in effect');
   return Object.fromEntries(Object.entries(r).map(([k, v]) => [camel(k), v])) as unknown as CostConfig;
